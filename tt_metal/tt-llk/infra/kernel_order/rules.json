@@ -1,0 +1,3023 @@
+{
+  "schema": 1,
+  "invalidated_by": "init in the same slot or matching reset",
+  "operations": [
+    {
+      "id": "unary",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_A_init",
+      "execute": [
+        "llk_unpack_A",
+        "llk_unpack_A_block"
+      ],
+      "reset": "llk_unpack_A_uninit",
+      "reset_match": {
+        "BroadcastType": [
+          "t0",
+          "NONE"
+        ]
+      },
+      "requires_reset_if": [
+        "BroadcastType",
+        "!=",
+        "NONE"
+      ],
+      "sanitizer": "OperationUnpackUnary",
+      "hoist": true,
+      "match": {
+        "BroadcastType": [
+          "t0",
+          "t0",
+          "NONE"
+        ],
+        "AccumulateToDest": [
+          "t1",
+          "t1",
+          0
+        ],
+        "BinaryReuseDest": [
+          "t2",
+          "t2",
+          "NONE"
+        ],
+        "UnpackToDest": [
+          "t3",
+          "t3",
+          0
+        ]
+      },
+      "inputs": {
+        "A": 2
+      },
+      "source": "llk_unpack_A_api.h",
+      "reference": "tt_metal/hw/inc/api/compute/bcast.h",
+      "execute_inputs": {
+        "A": 0
+      },
+      "reset_severity": "warning",
+      "reset_policy": "The issue requests a broadcast-pair check. Unpack A teardown is a no-op on these two targets. Advisory pending LLK review.",
+      "route_input": {
+        "from": "A",
+        "to": "B",
+        "if_any": [
+          {
+            "UnpackToDest": [
+              "==",
+              0
+            ],
+            "BinaryReuseDest": [
+              "!=",
+              "DEST_TO_SRCB"
+            ],
+            "BroadcastType": [
+              "!=",
+              "NONE"
+            ]
+          },
+          {
+            "UnpackToDest": [
+              "==",
+              0
+            ],
+            "AccumulateToDest": [
+              "==",
+              1
+            ],
+            "BinaryReuseDest": [
+              "==",
+              "DEST_TO_SRCA"
+            ]
+          }
+        ],
+        "source": "tt_metal/tt-llk/tt_llk_blackhole/llk_lib/llk_unpack_A.h#_llk_unpack_A_asserts_check_unpacker_B_",
+        "reference": "tt_metal/tt-llk/tt_llk_wormhole_b0/llk_lib/llk_unpack_A.h#_llk_unpack_A_asserts_check_unpacker_B_"
+      },
+      "descriptor": {
+        "source": "experimental/2_0/llk_unpack_A.h",
+        "drop": 1,
+        "init": {
+          "2": 0
+        },
+        "execute": {
+          "0": 0
+        }
+      },
+      "init_aliases": [
+        "llk_unpack_A_sdpa_init",
+        "llk_unpack_A_bcast_dest_reuse_init"
+      ],
+      "forms": {
+        "llk_unpack_A_sdpa_init": {
+          "arch": "bh",
+          "template": [
+            "t1",
+            "t2",
+            "t3",
+            "t4"
+          ],
+          "source": "tt_metal/hw/inc/api/compute/experimental/sdpa.h"
+        },
+        "llk_unpack_A_bcast_dest_reuse_init": {
+          "arch": "bh",
+          "template": [
+            "t1",
+            1,
+            "DEST_TO_SRCB",
+            0
+          ],
+          "source": "tt_metal/hw/inc/api/compute/experimental/bcast_dest_reuse.h"
+        }
+      }
+    },
+    {
+      "id": "binary",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_AB_init",
+      "execute": [
+        "llk_unpack_AB"
+      ],
+      "sanitizer": "OperationUnpackBinary",
+      "hoist": true,
+      "match": {
+        "BroadcastType": [
+          "t0",
+          "t0",
+          "NONE"
+        ]
+      },
+      "inputs": {
+        "A": 0,
+        "B": 1
+      },
+      "source": "llk_unpack_AB_api.h",
+      "execute_inputs": {
+        "A": 0,
+        "B": 1
+      },
+      "unchecked_fields": [
+        "Transpose"
+      ],
+      "descriptor": {
+        "source": "experimental/2_0/llk_unpack_AB.h",
+        "init": {
+          "0": 0,
+          "1": 1
+        },
+        "execute": {
+          "0": 0,
+          "1": 1
+        }
+      }
+    },
+    {
+      "id": "unpack-matmul",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_AB_matmul_init",
+      "execute": [
+        "llk_unpack_AB_matmul"
+      ],
+      "sanitizer": "OperationUnpackMatmul",
+      "hoist": true,
+      "match": {
+        "CtDim": [
+          "a3",
+          "a4"
+        ],
+        "RtDim": [
+          "a4",
+          "a5"
+        ],
+        "KtDim": [
+          "a5",
+          "a6"
+        ]
+      },
+      "inputs": {
+        "A": 1,
+        "B": 0
+      },
+      "source": "llk_unpack_AB_matmul_api.h",
+      "reference": "https://github.com/tenstorrent/tt-metal/issues/39199",
+      "execute_inputs": {
+        "A": 1,
+        "B": 0
+      },
+      "unchecked_fields": [
+        "KernelBroadcastA",
+        "KernelBroadcastB",
+        "Transpose",
+        "PartialFaceA",
+        "PartialFaceB"
+      ],
+      "descriptor": {
+        "source": "experimental/2_0/llk_unpack_AB_matmul.h",
+        "init_prefix": 2,
+        "init": {
+          "0": 0,
+          "1": 1
+        },
+        "execute": {
+          "0": 0,
+          "1": 1
+        }
+      }
+    },
+    {
+      "id": "tilize",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_tilize_init",
+      "execute": [
+        "llk_unpack_tilize",
+        "llk_unpack_tilize_block"
+      ],
+      "reset": "llk_unpack_tilize_uninit",
+      "requires_reset": true,
+      "sanitizer": "OperationUnpackTilize",
+      "hoist": false,
+      "match": {
+        "BlockCtDim": [
+          "a1",
+          "a1"
+        ]
+      },
+      "inputs": {
+        "A": 0
+      },
+      "source": "llk_unpack_tilize_api.h",
+      "execute_inputs": {
+        "A": 0
+      },
+      "when": {
+        "BlockCtDim": {
+          "arch": "wh",
+          "execute": {
+            "llk_unpack_tilize": "a2",
+            "llk_unpack_tilize_block": "a1"
+          }
+        }
+      },
+      "unchecked_fields": [
+        "NarrowTile"
+      ],
+      "descriptor": {
+        "source": "experimental/2_0/llk_unpack_tilize.h",
+        "init": {
+          "0": 0
+        },
+        "execute": {
+          "0": 0
+        }
+      }
+    },
+    {
+      "id": "unpack-reduce",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_AB_reduce_init",
+      "execute": [
+        "llk_unpack_AB_reduce"
+      ],
+      "reset": "llk_unpack_AB_reduce_uninit",
+      "sanitizer": "OperationUnpackReduce",
+      "hoist": true,
+      "match": {
+        "PoolType": [
+          "t0",
+          "t0"
+        ],
+        "ReduceDim": [
+          "t1",
+          "t1"
+        ]
+      },
+      "source": "llk_unpack_AB_reduce_api.h",
+      "execute_inputs": {
+        "A": 0,
+        "B": 1
+      },
+      "swap_inputs_when": {
+        "ReduceDim": [
+          "==",
+          "REDUCE_ROW"
+        ],
+        "PoolType": [
+          "!=",
+          "MAX"
+        ]
+      },
+      "unchecked_fields": [
+        "FaceHeight",
+        "NumFaces"
+      ],
+      "descriptor": {
+        "source": "experimental/2_0/llk_reduce.h",
+        "execute": {
+          "0": 0,
+          "1": 1
+        }
+      }
+    },
+    {
+      "id": "math-matmul",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_matmul_init",
+      "execute": [
+        "llk_math_matmul"
+      ],
+      "sanitizer": "OperationFpuMatmul",
+      "hoist": true,
+      "match": {
+        "MathFidelity": [
+          "t0",
+          "t0"
+        ],
+        "ThrottleLevel": [
+          "t1",
+          "t1",
+          0
+        ],
+        "CtDim": [
+          "a3",
+          "a1"
+        ],
+        "RtDim": [
+          "a4",
+          "a2"
+        ]
+      },
+      "source": "llk_math_matmul_api.h",
+      "descriptor": {
+        "source": "experimental/2_0/llk_math_matmul.h",
+        "init_prefix": 2
+      }
+    },
+    {
+      "id": "math-binary",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_eltwise_binary_init",
+      "execute": [
+        "llk_math_eltwise_binary"
+      ],
+      "sanitizer": "OperationFpuEltwiseBinary",
+      "hoist": true,
+      "match": {
+        "EltwiseBinaryType": [
+          "t0",
+          "t0"
+        ],
+        "BroadcastType": [
+          "t1",
+          "t1"
+        ],
+        "MathFidelity": [
+          "t2",
+          "t3"
+        ],
+        "ReuseDest": [
+          "t3",
+          "t4",
+          "NONE"
+        ]
+      },
+      "normalize": [
+        {
+          "field": "MathFidelity",
+          "unless": [
+            "EltwiseBinaryType",
+            "ELWMUL"
+          ],
+          "value": "LoFi"
+        }
+      ],
+      "source": "llk_math_binary_api.h",
+      "reference": "llk_math_common_api.h",
+      "unchecked_fields": [
+        "AccToDest",
+        "FaceHeight",
+        "NumFaces",
+        "NumFacesCDim"
+      ],
+      "descriptor": {
+        "source": "experimental/2_0/llk_math_binary.h"
+      }
+    },
+    {
+      "id": "math-reduce",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_reduce_init",
+      "execute": [
+        "llk_math_reduce"
+      ],
+      "reset": "llk_math_reduce_uninit",
+      "sanitizer": "OperationFpuReduce",
+      "hoist": true,
+      "match": {
+        "PoolType": [
+          "t0",
+          "t0"
+        ],
+        "ReduceDim": [
+          "t1",
+          "t1"
+        ],
+        "MathFidelity": [
+          "t3",
+          "t3"
+        ]
+      },
+      "source": "llk_math_reduce_api.h",
+      "unchecked_fields": [
+        "NumFacesRDim",
+        "NumFacesCDim"
+      ],
+      "accept_reset_of": [
+        "row-max-math",
+        "row-max-runtime-math"
+      ],
+      "descriptor": {
+        "source": "experimental/2_0/llk_reduce.h"
+      }
+    },
+    {
+      "id": "math-copy",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_eltwise_unary_datacopy_init",
+      "execute": [
+        "llk_math_eltwise_unary_datacopy",
+        "llk_math_eltwise_unary_datacopy_block"
+      ],
+      "reset": "llk_math_eltwise_unary_datacopy_uninit",
+      "requires_reset_if": [
+        "BroadcastType",
+        "!=",
+        "NONE"
+      ],
+      "reset_match": {
+        "BroadcastType": [
+          "t0",
+          "NONE"
+        ]
+      },
+      "reset_severity": "warning",
+      "reset_policy": "Unary broadcast teardown is paired in api/compute/bcast.h. The WH/BH primitive is empty. Review the contract with LLK owners.",
+      "sanitizer": "OperationFpuEltwiseUnaryDatacopy",
+      "hoist": true,
+      "match": {
+        "DataCopyType": [
+          "t0",
+          "t0"
+        ],
+        "BroadcastType": [
+          "t2",
+          "t2",
+          "NONE"
+        ],
+        "AccumulateToDest": [
+          "t5",
+          "t4",
+          0
+        ]
+      },
+      "source": "llk_math_unary_datacopy_api.h",
+      "unchecked_fields": [
+        "NumFaces"
+      ],
+      "descriptor": {
+        "source": "experimental/2_0/llk_math_unary_datacopy.h"
+      }
+    },
+    {
+      "id": "pack",
+      "thread": "PACK",
+      "slot": "Pack",
+      "init": "llk_pack_init",
+      "check_output_init": {
+        "argument": 0,
+        "skip_if": "t2",
+        "source": "llk_pack_tile_api.h"
+      },
+      "execute": [
+        "llk_pack",
+        "llk_matmul_pack"
+      ],
+      "sanitizer": "OperationPack",
+      "hoist": true,
+      "match": {},
+      "output": 1,
+      "source": "llk_pack_tile_api.h",
+      "reference": "https://github.com/tenstorrent/tt-metal/issues/41012",
+      "unchecked_fields": [
+        "NumTiles"
+      ],
+      "descriptor": {
+        "source": "experimental/2_0/llk_pack_tile.h",
+        "drop": 1,
+        "init": {
+          "0": 0,
+          "2": 1
+        },
+        "execute": {
+          "1": 0
+        }
+      }
+    },
+    {
+      "id": "untilize",
+      "thread": "PACK",
+      "slot": "Pack",
+      "init": "llk_pack_untilize_init",
+      "execute": [
+        "llk_pack_untilize",
+        "llk_pack_untilize_impl"
+      ],
+      "reset": "llk_pack_untilize_uninit",
+      "requires_reset": true,
+      "sanitizer": "OperationPackUntilize",
+      "hoist": false,
+      "match": {
+        "BlockCtDim": [
+          "t0",
+          "t0"
+        ],
+        "FullCtDim": [
+          "t1",
+          "t1"
+        ],
+        "Diagonal": [
+          "t2",
+          "t2",
+          0
+        ]
+      },
+      "output": 1,
+      "source": "llk_pack_untilize_api.h",
+      "descriptor": {
+        "source": "experimental/2_0/llk_pack_untilize.h",
+        "drop": 1,
+        "execute": {
+          "1": 0
+        },
+        "truncate": 2
+      },
+      "forms": {
+        "llk_pack_untilize_impl": {
+          "arch": "bh",
+          "template": [
+            "t0",
+            "t1",
+            0
+          ],
+          "skip_output": true,
+          "source": "llk_pack_untilize_api.h",
+          "reason": "Blackhole fixes diagonal to false. The low-level arguments contain formats rather than an output CB."
+        },
+        "llk_pack_untilize_init_impl": {
+          "arch": "bh",
+          "template": [
+            "t0",
+            "t1",
+            0
+          ],
+          "skip_output": true,
+          "source": "llk_pack_untilize_api.h",
+          "reason": "Blackhole fixes diagonal to false. The low-level arguments contain formats rather than an output CB."
+        }
+      },
+      "init_aliases": [
+        "llk_pack_untilize_init_impl"
+      ]
+    },
+    {
+      "id": "fast-tilize-unpack",
+      "thread": "UNPACK",
+      "arch": "wh",
+      "slot": "Unpack",
+      "init": "llk_unpack_fast_tilize_init",
+      "execute": [
+        "llk_unpack_fast_tilize_block"
+      ],
+      "reset": "llk_unpack_fast_tilize_uninit",
+      "requires_reset": true,
+      "sanitizer": "OperationUnpackFastTilizeWh",
+      "hoist": false,
+      "match": {
+        "FullDim": [
+          "a1",
+          "a4"
+        ]
+      },
+      "source": "llk_unpack_tilize_api.h",
+      "inputs": {
+        "A": 0
+      },
+      "execute_inputs": {
+        "A": 0
+      }
+    },
+    {
+      "id": "fast-tilize-math",
+      "thread": "MATH",
+      "arch": "wh",
+      "slot": "Fpu",
+      "init": "llk_math_fast_tilize_init",
+      "execute": [
+        "llk_math_fast_tilize_block_"
+      ],
+      "reset": "llk_math_fast_tilize_uninit",
+      "requires_reset": true,
+      "sanitizer": "OperationFpuFastTilizeWh",
+      "hoist": false,
+      "match": {
+        "AddrMod": [
+          "a1",
+          "a2"
+        ]
+      },
+      "classify": [
+        {
+          "field": "AddrMod",
+          "equals": 1,
+          "then": 1,
+          "otherwise": 2
+        }
+      ],
+      "source": "llk_math_unary_datacopy_api.h"
+    },
+    {
+      "id": "fast-tilize-pack",
+      "thread": "PACK",
+      "arch": "wh",
+      "slot": "Pack",
+      "init": "llk_pack_fast_tilize_init",
+      "execute": [
+        "llk_pack_fast_tilize_block"
+      ],
+      "reset": "llk_pack_fast_tilize_uninit",
+      "requires_reset": true,
+      "sanitizer": "OperationPackFastTilizeWh",
+      "hoist": false,
+      "match": {
+        "AddrMod": [
+          "a2",
+          "a3"
+        ]
+      },
+      "classify": [
+        {
+          "field": "AddrMod",
+          "equals": 1,
+          "then": 1,
+          "otherwise": 2
+        }
+      ],
+      "restores": "pack",
+      "output": 1,
+      "source": "llk_pack_fast_tilize_api.h",
+      "unchecked_fields": [
+        "Use32BitDest"
+      ]
+    },
+    {
+      "id": "fast-tilize-unpack-bh",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "arch": "bh",
+      "init": "llk_unpack_fast_tilize_init",
+      "execute": [
+        "llk_unpack_fast_tilize_block"
+      ],
+      "reset": "llk_unpack_fast_tilize_uninit",
+      "requires_reset": true,
+      "sanitizer": null,
+      "hoist": false,
+      "match": {},
+      "source": "experimental/llk_unpack_fast_tilize_api.h",
+      "reference": "tt_metal/hw/inc/api/compute/tilize.h",
+      "scope": "SAN_HOOK(unsupported()). Check the lifecycle only. No chunk dimensions.",
+      "inputs": {
+        "A": 0
+      },
+      "execute_inputs": {
+        "A": 0
+      }
+    },
+    {
+      "id": "fast-tilize-math-bh",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "arch": "bh",
+      "init": "llk_math_fast_tilize_init",
+      "execute": [
+        "llk_math_fast_tilize_block_"
+      ],
+      "reset": "llk_math_fast_tilize_uninit",
+      "requires_reset": true,
+      "sanitizer": null,
+      "hoist": false,
+      "match": {},
+      "source": "experimental/llk_math_fast_tilize_api.h",
+      "reference": "tt_metal/hw/inc/api/compute/tilize.h",
+      "scope": "SAN_HOOK(unsupported()). Check the lifecycle only. No chunk dimensions.",
+      "init_aliases": [
+        "llk_math_fast_tilize_init_skip_remap"
+      ]
+    },
+    {
+      "id": "fast-tilize-pack-bh",
+      "thread": "PACK",
+      "slot": "Pack",
+      "arch": "bh",
+      "init": "llk_pack_fast_tilize_init",
+      "execute": [
+        "llk_pack_fast_tilize_row_chunk",
+        "llk_pack_fast_tilize_block"
+      ],
+      "reset": "llk_pack_fast_tilize_uninit",
+      "requires_reset": true,
+      "sanitizer": null,
+      "hoist": false,
+      "match": {},
+      "source": "experimental/llk_pack_fast_tilize_api.h",
+      "reference": "tt_metal/hw/inc/api/compute/tilize.h",
+      "scope": "SAN_HOOK(unsupported()). Check the lifecycle only. No chunk dimensions.",
+      "output": 1,
+      "restores": "pack"
+    },
+    {
+      "id": "transpose-dest",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_transpose_dest_init",
+      "execute": [
+        "llk_math_transpose_dest"
+      ],
+      "source": "llk_math_transpose_dest_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "TransposeOfFaces": [
+          "t0",
+          "t0",
+          1
+        ],
+        "Is32Bit": [
+          "t1",
+          "t1",
+          0
+        ]
+      },
+      "scope": "Extra static check outside the registered sanitizer operation list.",
+      "static_fields": [
+        "TransposeOfFaces",
+        "Is32Bit"
+      ],
+      "reference": "tt_metal/hw/inc/api/compute/transpose_dest.h"
+    },
+    {
+      "id": "tilize-ab",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_tilizeA_B_init",
+      "execute": [
+        "llk_unpack_tilizeA_B",
+        "llk_unpack_tilizeA_B_block"
+      ],
+      "source": "llk_unpack_tilize_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Extra static check outside the registered sanitizer operation list.",
+      "reset": "llk_unpack_tilizeA_B_uninit",
+      "requires_reset": true,
+      "reference": "tt_metal/hw/inc/api/compute/tilize.h"
+    },
+    {
+      "id": "row-max-math",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_reduce_block_max_row_init",
+      "execute": [
+        "llk_math_reduce_block_max_row"
+      ],
+      "source": "experimental/llk_math_reduce_custom_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Extra static check outside the registered sanitizer operation list.",
+      "reference": "tt_metal/hw/inc/api/compute/reduce_custom.h",
+      "init_aliases": [
+        "llk_math_reduce_block_max_row_reinit_minimal",
+        "llk_math_reduce_block_max_row_reinit_with_mop"
+      ]
+    },
+    {
+      "id": "row-max-unpack",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_AB_reduce_block_max_row_init",
+      "execute": [
+        "llk_unpack_AB_reduce_block_max_row"
+      ],
+      "source": "experimental/llk_unpack_AB_reduce_custom_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Extra static check outside the registered sanitizer operation list.",
+      "reference": "tt_metal/hw/inc/api/compute/reduce_custom.h",
+      "reset": "llk_unpack_AB_reduce_block_max_row_uninit"
+    },
+    {
+      "id": "row-max-runtime-math",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_reduce_block_max_row_init_runtime",
+      "execute": [
+        "llk_math_reduce_block_max_row_runtime"
+      ],
+      "source": "experimental/llk_math_reduce_custom_runtime_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Extra static check outside the registered sanitizer operation list.",
+      "reference": "tt_metal/hw/inc/api/compute/reduce_custom.h",
+      "init_aliases": [
+        "llk_math_reduce_block_max_row_reinit_runtime",
+        "llk_math_reduce_block_max_row_reinit_short_runtime",
+        "llk_math_reduce_block_max_row_reinit_minimal_runtime"
+      ]
+    },
+    {
+      "id": "row-max-runtime-unpack",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_AB_reduce_block_max_row_init_runtime",
+      "execute": [
+        "llk_unpack_AB_reduce_block_max_row_runtime"
+      ],
+      "source": "experimental/llk_unpack_AB_reduce_custom_runtime_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Extra static check outside the registered sanitizer operation list.",
+      "reference": "tt_metal/hw/inc/api/compute/reduce_custom.h",
+      "reset": "llk_unpack_AB_reduce_block_max_row_uninit_runtime"
+    },
+    {
+      "id": "fast-untilize-math",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_fast_untilize_init",
+      "execute": [
+        "llk_math_fast_untilize_block"
+      ],
+      "source": "experimental/llk_math_fast_untilize_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Extra static check outside the registered sanitizer operation list.",
+      "arch": "bh",
+      "reset": "llk_math_fast_untilize_uninit",
+      "requires_reset": true,
+      "reference": "tt_metal/hw/inc/api/compute/experimental/fast_untilize.h",
+      "init_aliases": [
+        "llk_math_fast_untilize_init_skip_remap"
+      ]
+    },
+    {
+      "id": "fast-untilize-unpack",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_fast_untilize_init",
+      "execute": [
+        "llk_unpack_fast_untilize_block",
+        "llk_unpack_fast_untilize_block_at_address",
+        "llk_unpack_fast_untilize_bfp_block_at_address"
+      ],
+      "source": "experimental/llk_unpack_fast_untilize_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Extra static check outside the registered sanitizer operation list.",
+      "arch": "bh",
+      "reset": "llk_unpack_fast_untilize_uninit",
+      "requires_reset": true,
+      "reference": "tt_metal/hw/inc/api/compute/experimental/fast_untilize.h",
+      "init_aliases": [
+        "llk_unpack_fast_untilize_init_with_formats"
+      ]
+    },
+    {
+      "id": "fast-untilize-pack",
+      "thread": "PACK",
+      "slot": "Pack",
+      "init": "llk_pack_fast_untilize_init",
+      "execute": [
+        "llk_pack_fast_untilize_block",
+        "llk_pack_fast_untilize_block_at_address",
+        "llk_pack_fast_untilize_block_strided",
+        "llk_pack_fast_untilize_block_strided_at_address"
+      ],
+      "source": "experimental/llk_pack_fast_untilize_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Extra static check outside the registered sanitizer operation list.",
+      "arch": "bh",
+      "reset": "llk_pack_fast_untilize_uninit",
+      "requires_reset": true,
+      "reference": "tt_metal/hw/inc/api/compute/experimental/fast_untilize.h",
+      "init_aliases": [
+        "llk_pack_fast_untilize_init_with_formats"
+      ],
+      "restores": "pack",
+      "teardown_prefix": "llk_pack_init",
+      "reset_aliases": [
+        "llk_pack_fast_untilize_uninit_with_src_format"
+      ]
+    },
+    {
+      "id": "no-mop-matmul",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_matmul_init_no_mop",
+      "execute": [
+        "llk_math_matmul_no_mop"
+      ],
+      "source": "experimental/llk_math_matmul_custom_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "MathFidelity": [
+          "t0",
+          "t0"
+        ],
+        "ThrottleLevel": [
+          "t1",
+          "t1",
+          0
+        ],
+        "CtDim": [
+          "a3",
+          "a3",
+          1
+        ],
+        "RtDim": [
+          "a4",
+          "a4",
+          1
+        ]
+      },
+      "scope": "Extra static check outside the registered sanitizer operation list.",
+      "static_fields": [
+        "MathFidelity",
+        "ThrottleLevel",
+        "CtDim",
+        "RtDim"
+      ],
+      "init_aliases": [
+        "llk_math_matmul_reinit_no_mop"
+      ]
+    },
+    {
+      "id": "custom-bcast-sub",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_eltwise_binary_sub_bcast_cols_init_custom",
+      "execute": [
+        "llk_math_eltwise_binary_sub_bcast_cols_custom"
+      ],
+      "source": "experimental/llk_math_eltwise_binary_custom_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Extra static check outside the registered sanitizer operation list."
+    },
+    {
+      "id": "custom-bcast-mul",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_eltwise_binary_mul_bcast_cols_init_custom",
+      "execute": [
+        "llk_math_eltwise_binary_mul_bcast_cols_custom"
+      ],
+      "source": "experimental/llk_math_eltwise_binary_custom_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "MathFidelity": [
+          "t0",
+          "t0"
+        ]
+      },
+      "scope": "Extra static check outside the registered sanitizer operation list.",
+      "static_fields": [
+        "MathFidelity"
+      ]
+    },
+    {
+      "id": "custom-bcast-unpack",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_AB_sub_bcast_col_init_custom",
+      "execute": [
+        "llk_unpack_AB_sub_bcast_col_custom"
+      ],
+      "source": "experimental/llk_unpack_AB_sub_bcast_col_custom_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Extra static check outside the registered sanitizer operation list."
+    },
+    {
+      "id": "two-pass",
+      "thread": "MATH",
+      "slot": "Sfpu",
+      "init": "llk_math_two_pass_sfpu_init",
+      "execute": [
+        "llk_math_two_pass_sfpu_accumulate_anchored_m2_tile",
+        "llk_math_two_pass_sfpu_combine_block_to_dst",
+        "llk_math_two_pass_sfpu_fold_accumulator_block",
+        "llk_math_two_pass_sfpu_load_anchor_from_dst",
+        "llk_math_two_pass_sfpu_load_anchor_from_state_dst",
+        "llk_math_two_pass_sfpu_load_compact_state",
+        "llk_math_two_pass_sfpu_store_anchor_to_dst",
+        "llk_math_two_pass_sfpu_store_anchor_to_state_dst",
+        "llk_math_two_pass_sfpu_store_combined_mean_var_to_dst_raw",
+        "llk_math_two_pass_sfpu_store_compact_state",
+        "llk_math_two_pass_sfpu_store_mean_m2_to_dst",
+        "llk_math_two_pass_sfpu_store_mean_var_to_dst_raw",
+        "llk_math_two_pass_sfpu_store_mean_var_to_dst_row",
+        "llk_math_two_pass_sfpu_store_split_mean_var_to_dst_row",
+        "llk_math_two_pass_sfpu_switch_group",
+        "llk_math_two_pass_sfpu_update_rows",
+        "llk_math_two_pass_sfpu_update_shifted_rows"
+      ],
+      "source": "llk_sfpu/llk_math_welfords_sfpu_entry.h",
+      "reference": "tt_metal/hw/inc/api/compute/welford.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Check the SFPU entry family for operations using the statistics parameter wrapper. The reset of accumulated statistics and the FPU state restored by welford_reinit are independent."
+    },
+    {
+      "id": "welfords",
+      "thread": "MATH",
+      "slot": "Sfpu",
+      "init": "llk_math_welfords_sfpu_init",
+      "execute": [
+        "llk_math_welfords_sfpu_calculate_welfords_partial_tile_",
+        "llk_math_welfords_sfpu_calculate_welfords_tile_",
+        "llk_math_welfords_sfpu_load_mean_m2_from_dst",
+        "llk_math_welfords_sfpu_store_mean_m2_to_dst",
+        "llk_math_welfords_sfpu_store_mean_var_to_dst_raw",
+        "llk_math_welfords_sfpu_store_mean_var_to_dst_row"
+      ],
+      "source": "llk_sfpu/llk_math_welfords_sfpu_entry.h",
+      "reference": "tt_metal/hw/inc/api/compute/welford.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Check the SFPU entry family for operations using the statistics parameter wrapper. The reset of accumulated statistics and the FPU state restored by welford_reinit are independent.",
+      "also_accept": {
+        "llk_math_welfords_sfpu_load_mean_m2_from_dst": {
+          "after": [
+            "two-pass"
+          ],
+          "source": "ttnn/cpp/ttnn/operations/normalization/layernorm/device/kernels/compute/layernorm_large_tensor_welford.cpp:387-413",
+          "reason": "Both implementations restore the saved mean and second moment via this helper."
+        }
+      }
+    },
+    {
+      "id": "pack-rows",
+      "thread": "PACK",
+      "slot": "Pack",
+      "init": "llk_pack_rows_init",
+      "execute": [
+        "llk_pack_rows"
+      ],
+      "source": "llk_pack_rows_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "reset": "llk_pack_rows_uninit",
+      "requires_reset": true
+    },
+    {
+      "id": "block-max8",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_block_max8_fpu_init",
+      "execute": [
+        "llk_math_block_max8_fpu",
+        "llk_math_block_max8_fpu_out_of_place"
+      ],
+      "source": "experimental/llk_math_block_max8_fpu_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "FP32": [
+          "t0",
+          "t0"
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "FP32"
+      ],
+      "arch": "bh"
+    },
+    {
+      "id": "top32-unpack",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_A_top32_rm_init",
+      "execute": [
+        "llk_unpack_A_top32_rm"
+      ],
+      "source": "experimental/llk_unpack_A_top32_rm_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "arch": "bh"
+    },
+    {
+      "id": "topk-xl-unpack",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_topk_xl_copy_init",
+      "execute": [
+        "llk_unpack_topk_xl_copy_one_tile_unpack"
+      ],
+      "source": "experimental/llk_unpack_A_topk_xl_copy_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "arch": "bh"
+    },
+    {
+      "id": "topk-xl-math",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_topk_xl_copy_init",
+      "execute": [
+        "llk_math_topk_xl_copy_one_tile_math"
+      ],
+      "source": "experimental/llk_math_topk_xl_copy_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "arch": "bh"
+    },
+    {
+      "id": "topk-mark",
+      "thread": "MATH",
+      "slot": "Sfpu",
+      "init": "llk_math_eltwise_unary_sfpu_topk_large_indices_mark_neginf_indices_init",
+      "execute": [
+        "llk_math_eltwise_unary_sfpu_topk_large_indices_mark_neginf_indices",
+        "llk_math_eltwise_unary_sfpu_topk_large_indices_mark_neginf_indices_at_split"
+      ],
+      "source": "experimental/llk_sfpu/llk_math_eltwise_unary_sfpu_topk_xl.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "arch": "bh"
+    },
+    {
+      "id": "hadamard-unpack",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_hadamard_h128_init",
+      "execute": [
+        "llk_unpack_hadamard_h128"
+      ],
+      "source": "experimental/llk_unpack_hadamard_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "arch": "bh",
+      "descriptor": {
+        "source": "experimental/2_0/llk_unpack_hadamard.h"
+      }
+    },
+    {
+      "id": "hadamard-math",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_hadamard_h128_init",
+      "execute": [
+        "llk_math_hadamard_h128"
+      ],
+      "source": "experimental/llk_math_hadamard_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "MathFidelity": [
+          "t0",
+          "t0",
+          "HiFi4"
+        ],
+        "Normalize": [
+          "t1",
+          "t1",
+          1
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "MathFidelity",
+        "Normalize"
+      ],
+      "arch": "bh",
+      "reset": "llk_math_hadamard_h128_uninit",
+      "requires_reset": false,
+      "reset_policy": "tt_metal/tt-llk/tt_llk_blackhole/llk_lib/experimental/llk_math_hadamard.h:205-216 documents an empty reset."
+    },
+    {
+      "id": "ema",
+      "thread": "MATH",
+      "slot": "Sfpu",
+      "init": "llk_math_ema_sfpu_init",
+      "execute": [
+        "llk_math_ema_sfpu_tile"
+      ],
+      "source": "llk_sfpu/llk_math_ema_sfpu_entry.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Check entry ordering. LReg state for alpha, beta and previous output is separate."
+    },
+    {
+      "id": "compensated-sub",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_sub_bcast_cols_compensated_init",
+      "execute": [
+        "llk_math_sub_bcast_cols_compensated"
+      ],
+      "source": "experimental/llk_math_eltwise_binary_custom_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Additional LLK contract outside the registered sanitizer operation list."
+    },
+    {
+      "id": "hash-cb",
+      "thread": "MATH",
+      "slot": "Sfpu",
+      "init": "llk_math_hash_cb_init",
+      "execute": [
+        "llk_math_hash_cb_tile",
+        "llk_math_hash_cb_store_to_dest"
+      ],
+      "source": "debug/llk_math_hash_cb_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Additional LLK contract outside the registered sanitizer operation list."
+    },
+    {
+      "id": "reduce-multiply",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_eltwise_mul_reduce_scalar_init",
+      "execute": [
+        "llk_math_eltwise_mul_reduce_scalar"
+      ],
+      "source": "experimental/llk_math_mul_reduce_scalar_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "MathFidelity": [
+          "t0",
+          "t1"
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "MathFidelity"
+      ]
+    },
+    {
+      "id": "reduce-scalar",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_mul_reduce_scalar_reduce_init",
+      "execute": [
+        "llk_math_mul_reduce_scalar",
+        "llk_math_mul_reduce_column"
+      ],
+      "source": "experimental/llk_math_mul_reduce_scalar_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "MathFidelity": [
+          "t1",
+          "t0"
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "MathFidelity"
+      ]
+    },
+    {
+      "id": "bcast-reuse",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_bcast_dest_reuse_init",
+      "execute": [
+        "llk_math_bcast_dest_reuse"
+      ],
+      "source": "experimental/llk_math_bcast_dest_reuse_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "BinaryType": [
+          "t0",
+          "t0"
+        ],
+        "BroadcastType": [
+          "t1",
+          "t1"
+        ],
+        "NumTiles": [
+          "t2",
+          "t2"
+        ],
+        "MathFidelity": [
+          "t3",
+          "t4"
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "BinaryType",
+        "BroadcastType",
+        "NumTiles",
+        "MathFidelity"
+      ],
+      "arch": "bh"
+    },
+    {
+      "id": "sdpa-srcb",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_sdpa_bcast_col_srcb_reuse_init_with_operands",
+      "execute": [
+        "llk_math_sdpa_bcast_col_srcb_reuse"
+      ],
+      "source": "experimental/llk_math_sdpa_bcast_col_srcb_reuse_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "BinaryType": [
+          "t0",
+          "t0"
+        ],
+        "NumTiles": [
+          "t1",
+          "t1"
+        ],
+        "MathFidelity": [
+          "t2",
+          "t3"
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "BinaryType",
+        "NumTiles",
+        "MathFidelity"
+      ],
+      "arch": "bh"
+    },
+    {
+      "id": "sdpa-srca-srcb",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_sdpa_bcast_col_srca_srcb_reuse_init_with_operands",
+      "execute": [
+        "llk_math_sdpa_bcast_col_srca_srcb_reuse"
+      ],
+      "source": "experimental/llk_math_sdpa_bcast_col_srca_srcb_reuse_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "BinaryType": [
+          "t0",
+          "t0"
+        ],
+        "NumTiles": [
+          "t1",
+          "t1"
+        ],
+        "MathFidelity": [
+          "t2",
+          "t3"
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "BinaryType",
+        "NumTiles",
+        "MathFidelity"
+      ],
+      "arch": "bh"
+    },
+    {
+      "id": "sdpa-reduce-row",
+      "thread": "MATH",
+      "slot": "Sfpu",
+      "init": "llk_math_sfpu_sdpa_reduce_row_init",
+      "execute": [
+        "llk_math_sfpu_sdpa_reduce_max_row",
+        "llk_math_sfpu_sdpa_reduce_sum_row"
+      ],
+      "source": "experimental/llk_sfpu/llk_math_sdpa_reduce_row.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "Approximate": [
+          "t0",
+          "t0"
+        ],
+        "FP32": [
+          "t1",
+          "t1"
+        ],
+        "DataFormat": [
+          "t2",
+          "t2"
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "Approximate",
+        "FP32",
+        "DataFormat"
+      ],
+      "arch": "bh",
+      "extra_threads": [
+        "PACK"
+      ],
+      "reference": "tt_metal/hw/inc/api/compute/experimental/sdpa.h:379-489"
+    },
+    {
+      "id": "custom-mm-unpack",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_AB_custom_mm_init",
+      "execute": [
+        "llk_unpack_AB_custom_mm"
+      ],
+      "source": "experimental/llk_unpack_AB_custom_mm_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "CtDim": [
+          "a2",
+          "a5",
+          1
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "CtDim"
+      ],
+      "arch": "bh"
+    },
+    {
+      "id": "custom-mm-math",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_custom_mm_init",
+      "execute": [
+        "llk_math_custom_mm"
+      ],
+      "source": "experimental/llk_math_custom_mm_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "Layout": [
+          "t1",
+          "t0",
+          "Default"
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "Layout"
+      ],
+      "arch": "bh"
+    },
+    {
+      "id": "compressed-unpack",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_AB_compressed_custom_mm_init",
+      "execute": [
+        "llk_unpack_AB_compressed_custom_mm"
+      ],
+      "source": "experimental/llk_unpack_AB_compressed_custom_mm_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "arch": "bh"
+    },
+    {
+      "id": "compressed-math",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_compressed_custom_mm_init",
+      "execute": [
+        "llk_math_compressed_custom_mm"
+      ],
+      "source": "experimental/llk_math_compressed_custom_mm_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "Layout": [
+          "t1",
+          "t0",
+          "Default"
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "Layout"
+      ],
+      "arch": "bh"
+    },
+    {
+      "id": "sdpa-math",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_sdpa_custom_mm_init",
+      "execute": [
+        "llk_math_sdpa_custom_mm"
+      ],
+      "source": "experimental/llk_math_sdpa_custom_mm_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "CtDim": [
+          "a2",
+          "a4",
+          1
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "CtDim"
+      ],
+      "arch": "bh"
+    },
+    {
+      "id": "sdpa-reuse-math",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_sdpa_custom_mm_reuse_dest_srcb_init",
+      "execute": [
+        "llk_math_sdpa_custom_mm_reuse_dest_srcb"
+      ],
+      "source": "experimental/llk_math_sdpa_custom_mm_reuse_dest_srcb_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "MathFidelity": [
+          "t0",
+          "t0"
+        ],
+        "Transpose": [
+          "a2",
+          "a2",
+          0
+        ],
+        "KtDim": [
+          "a3",
+          "a3",
+          1
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "MathFidelity",
+        "Transpose",
+        "KtDim"
+      ],
+      "arch": "bh"
+    },
+    {
+      "id": "sdpa-reuse-unpack",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_AB_sdpa_custom_mm_reuse_dest_srcb_init",
+      "execute": [
+        "llk_unpack_AB_sdpa_custom_mm_reuse_dest_srcb"
+      ],
+      "source": "experimental/llk_unpack_AB_sdpa_custom_mm_reuse_dest_srcb_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "NtDim": [
+          "a3",
+          "a5",
+          1
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "NtDim"
+      ],
+      "arch": "bh"
+    },
+    {
+      "id": "compressed-mop",
+      "thread": "UNPACK",
+      "slot": "Unpack",
+      "init": "llk_unpack_AB_custom_mm_compressed_init",
+      "execute": [],
+      "source": "models/demos/deepseek_v3_b1/kernel_includes/tt_metal/hw/ckernels/blackhole/metal/llk_api/llk_custom_mm_compressed_common.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {},
+      "scope": "Replaces the unpack MOP. The consuming compressed RISC-V loop has no LLK execute entry to check.",
+      "arch": "bh"
+    },
+    {
+      "id": "generalized-gate",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_generalized_moe_gate_eltwise_binary_init_with_operands",
+      "execute": [
+        "llk_math_generalized_moe_gate_eltwise_binary"
+      ],
+      "source": "experimental/llk_math_generalized_moe_gate_eltwise_binary_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "BinaryType": [
+          "t0",
+          "t0"
+        ],
+        "MathFidelity": [
+          "t2",
+          "t2"
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "BinaryType",
+        "MathFidelity"
+      ]
+    },
+    {
+      "id": "generalized-step0",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_generalized_moe_gate_transpose_dest_single_face_step0_init",
+      "execute": [
+        "llk_math_generalized_moe_gate_transpose_dest_single_face_step0"
+      ],
+      "source": "experimental/llk_math_generalized_moe_gate_transpose_dest_single_face_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "Is32Bit": [
+          "t0",
+          "t1",
+          0
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "Is32Bit"
+      ]
+    },
+    {
+      "id": "generalized-step1",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_generalized_moe_gate_transpose_dest_single_face_step1_init",
+      "execute": [
+        "llk_math_generalized_moe_gate_transpose_dest_single_face_step1"
+      ],
+      "source": "experimental/llk_math_generalized_moe_gate_transpose_dest_single_face_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "Is32Bit": [
+          "t0",
+          "t1",
+          0
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "Is32Bit"
+      ]
+    },
+    {
+      "id": "generalized-step2",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_generalized_moe_gate_transpose_dest_single_face_step2_init",
+      "execute": [
+        "llk_math_generalized_moe_gate_transpose_dest_single_face_step2"
+      ],
+      "source": "experimental/llk_math_generalized_moe_gate_transpose_dest_single_face_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "Is32Bit": [
+          "t0",
+          "t1",
+          0
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "Is32Bit"
+      ]
+    },
+    {
+      "id": "generalized-step1-hi",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_generalized_moe_gate_transpose_dest_single_face_step1_hi_init",
+      "execute": [
+        "llk_math_generalized_moe_gate_transpose_dest_single_face_step1_hi"
+      ],
+      "source": "experimental/llk_math_generalized_moe_gate_transpose_dest_single_face_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "Is32Bit": [
+          "t2",
+          "t1",
+          0
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "Is32Bit"
+      ]
+    },
+    {
+      "id": "generalized-copy4rows",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_generalized_moe_gate_copy4rows_init",
+      "execute": [
+        "llk_math_generalized_moe_gate_copy4rows"
+      ],
+      "source": "experimental/llk_math_generalized_moe_gate_transpose_dest_single_face_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "Is32Bit": [
+          "t2",
+          "t1",
+          0
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "Is32Bit"
+      ]
+    },
+    {
+      "id": "deepseek-gate",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_deepseek_moe_gate_eltwise_binary_init_with_operands",
+      "execute": [
+        "llk_math_deepseek_moe_gate_eltwise_binary"
+      ],
+      "source": "experimental/llk_math_deepseek_moe_gate_eltwise_binary_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "BinaryType": [
+          "t0",
+          "t0"
+        ],
+        "MathFidelity": [
+          "t2",
+          "t2"
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "BinaryType",
+        "MathFidelity"
+      ],
+      "reference": "ttnn/cpp/ttnn/operations/experimental/deepseek/moe/deepseek_moe_gate/device/kernel_includes/tt_metal/hw/ckernels/{arch}/metal/llk_api/llk_math_deepseek_moe_gate_eltwise_binary_api.h"
+    },
+    {
+      "id": "deepseek-step0",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_deepseek_moe_gate_transpose_dest_single_face_step0_init",
+      "execute": [
+        "llk_math_deepseek_moe_gate_transpose_dest_single_face_step0"
+      ],
+      "source": "ttnn/cpp/ttnn/operations/experimental/deepseek/moe/deepseek_moe_gate/device/kernel_includes/tt_metal/hw/ckernels/{arch}/metal/llk_api/llk_math_deepseek_moe_gate_transpose_dest_single_face_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "Is32Bit": [
+          "t0",
+          "t1",
+          0
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "Is32Bit"
+      ]
+    },
+    {
+      "id": "deepseek-step1",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_deepseek_moe_gate_transpose_dest_single_face_step1_init",
+      "execute": [
+        "llk_math_deepseek_moe_gate_transpose_dest_single_face_step1"
+      ],
+      "source": "ttnn/cpp/ttnn/operations/experimental/deepseek/moe/deepseek_moe_gate/device/kernel_includes/tt_metal/hw/ckernels/{arch}/metal/llk_api/llk_math_deepseek_moe_gate_transpose_dest_single_face_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "Is32Bit": [
+          "t0",
+          "t1",
+          0
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "Is32Bit"
+      ]
+    },
+    {
+      "id": "deepseek-step2",
+      "thread": "MATH",
+      "slot": "Fpu",
+      "init": "llk_math_deepseek_moe_gate_transpose_dest_single_face_step2_init",
+      "execute": [
+        "llk_math_deepseek_moe_gate_transpose_dest_single_face_step2"
+      ],
+      "source": "ttnn/cpp/ttnn/operations/experimental/deepseek/moe/deepseek_moe_gate/device/kernel_includes/tt_metal/hw/ckernels/{arch}/metal/llk_api/llk_math_deepseek_moe_gate_transpose_dest_single_face_api.h",
+      "hoist": false,
+      "sanitizer": null,
+      "match": {
+        "Is32Bit": [
+          "t0",
+          "t1",
+          0
+        ]
+      },
+      "scope": "Additional LLK contract outside the registered sanitizer operation list.",
+      "static_fields": [
+        "Is32Bit"
+      ]
+    }
+  ],
+  "state_updates": [
+    {
+      "thread": "UNPACK",
+      "call": "llk_unpack_hw_configure",
+      "by_arity": {
+        "1": {
+          "A": 0,
+          "B": 0
+        },
+        "2": {
+          "A": 0,
+          "B": 1
+        }
+      },
+      "source": "llk_unpack_common_api.h",
+      "first_before": "Unpack",
+      "reference": "tt_metal/hw/inc/api/compute/compute_kernel_hw_startup.h",
+      "descriptor": {
+        "slots": {
+          "A": 1,
+          "B": 2
+        },
+        "source": "experimental/2_0/llk_hw_configure.h"
+      }
+    },
+    {
+      "thread": "UNPACK",
+      "call": "llk_unpack_reconfig_data_format",
+      "by_arity": {
+        "2": {
+          "A": 0,
+          "B": 1
+        },
+        "4": {
+          "A": 1,
+          "B": 3
+        }
+      },
+      "source": "llk_unpack_common_api.h",
+      "conditional_inputs": 4
+    },
+    {
+      "thread": "UNPACK",
+      "call": "llk_unpack_reconfig_data_format_srca",
+      "by_arity": {
+        "1": {
+          "A": 0
+        },
+        "2": {
+          "A": 1
+        }
+      },
+      "source": "llk_unpack_common_api.h",
+      "conditional_inputs": 2
+    },
+    {
+      "thread": "UNPACK",
+      "call": "llk_unpack_reconfig_data_format_srcb",
+      "by_arity": {
+        "1": {
+          "B": 0
+        },
+        "2": {
+          "B": 1
+        }
+      },
+      "source": "llk_unpack_common_api.h",
+      "conditional_inputs": 2
+    },
+    {
+      "thread": "PACK",
+      "call": "llk_pack_hw_configure",
+      "by_arity": {
+        "1": {
+          "out": 0
+        }
+      },
+      "source": "llk_pack_common_api.h",
+      "first_before": "Pack",
+      "reference": "tt_metal/hw/inc/api/compute/compute_kernel_hw_startup.h",
+      "descriptor": {
+        "slots": {
+          "out": 1
+        },
+        "source": "experimental/2_0/llk_hw_configure.h",
+        "follow_body": true,
+        "effect": "The descriptor overload calls llk_pack_init explicitly. The legacy CB overload does not."
+      }
+    },
+    {
+      "thread": "PACK",
+      "call": "llk_pack_reconfig_data_format",
+      "by_arity": {
+        "1": {
+          "out": 0
+        },
+        "2": {
+          "out": 1
+        }
+      },
+      "conditional_pair": true,
+      "source": "llk_pack_common_api.h",
+      "descriptor": {
+        "slots": {
+          "out": 0
+        },
+        "source": "experimental/2_0/llk_pack_tile.h"
+      }
+    }
+  ],
+  "stride": {
+    "thread": "PACK",
+    "arch": "bh",
+    "slot": "Pack",
+    "init": "llk_pack_init",
+    "mode": "Tilize",
+    "input": 2,
+    "output": 0,
+    "reset_by": "llk_pack_reconfig_data_format",
+    "width": 32,
+    "skip_formats": [
+      10,
+      14,
+      26,
+      30
+    ],
+    "source": "https://github.com/tenstorrent/tt-metal/issues/61146",
+    "reference": "tt_metal/tt-llk/tt_llk_blackhole/common/inc/ckernel_defs.h"
+  },
+  "sfpu": {
+    "thread": "MATH",
+    "slot": "Sfpu",
+    "init": "llk_math_eltwise_unary_sfpu_init",
+    "execute": "_llk_math_eltwise_unary_sfpu_params_",
+    "source": "llk_sfpu/llk_math_eltwise_unary_sfpu_macros.h",
+    "functions": [
+      {
+        "mode": "relu_min",
+        "target": "_relu_min_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/relu.h"
+      },
+      {
+        "mode": "exponential",
+        "target": "calculate_exponential",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/exp.h",
+        "init_callback": "exp_init",
+        "compare": {
+          "Approximate": [
+            0,
+            0
+          ],
+          "FP32Destination": [
+            3,
+            1
+          ],
+          "ClampToNegative": [
+            2,
+            4
+          ]
+        }
+      },
+      {
+        "mode": "reciprocal",
+        "target": "calculate_reciprocal",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/recip.h",
+        "init_callback": "recip_init",
+        "compare": {
+          "Approximate": [
+            0,
+            0
+          ],
+          "FP32Destination": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "mode": "sqrt",
+        "target": "calculate_sqrt",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/sqrt.h",
+        "init_callback": "sqrt_init",
+        "compare": {
+          "Approximate": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "mode": "rsqrt",
+        "target": "calculate_rsqrt",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/rsqrt.h",
+        "init_callback": "rsqrt_init",
+        "compare": {
+          "Approximate": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "mode": "unused",
+        "target": "calculate_binop_with_scalar",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/binop_with_scalar.h",
+        "common_setup": {
+          "source": "ttnn/cpp/ttnn/kernel_lib/reduce_helpers_compute.inl:373-377",
+          "reason": "Scalar add/multiply need common SFPU setup only. Their scalar is supplied by the call.",
+          "parameter": 1,
+          "values": [
+            0,
+            2
+          ]
+        }
+      },
+      {
+        "mode": "negative",
+        "target": "_calculate_negative_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/negative.h"
+      },
+      {
+        "mode": "negative",
+        "target": "_calculate_negative_int_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/negative.h"
+      },
+      {
+        "mode": "fill",
+        "target": "_calculate_fill_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/fill.h",
+        "internal_use": {
+          "source": "tt_metal/hw/inc/api/compute/experimental/mul_reduce_scalar.h",
+          "origins": [
+            "tt_metal/hw/inc/api/compute/experimental/mul_reduce_scalar.h",
+            "tt_metal/hw/inc/api/compute/experimental/sum_reduce_scalar.h"
+          ],
+          "reason": "The fused reductions use the inline scalar fill primitive with no independent fill API setup (mul lines 109,124 and sum lines 108,123)."
+        }
+      },
+      {
+        "mode": "fill",
+        "target": "_calculate_fill_bitcast_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/fill.h"
+      },
+      {
+        "mode": "fill",
+        "target": "_calculate_fill_int_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/fill.h"
+      },
+      {
+        "mode": "fill",
+        "target": "_calculate_fill_rows_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/fill.h"
+      },
+      {
+        "mode": "fill",
+        "target": "_calculate_fill_rows_ct_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/fill.h"
+      },
+      {
+        "mode": "clamp",
+        "target": "calculate_clamp",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/clamp.h"
+      },
+      {
+        "mode": "clamp",
+        "target": "calculate_clamp_int32",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/clamp.h"
+      },
+      {
+        "mode": "softplus",
+        "target": "calculate_softplus",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/softplus.h"
+      },
+      {
+        "mode": "log1p",
+        "target": "calculate_log1p",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/log1p.h"
+      },
+      {
+        "mode": "i0",
+        "target": "calculate_i0",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/i0.h"
+      },
+      {
+        "mode": "erfinv",
+        "target": "calculate_erfinv",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/erfinv.h"
+      },
+      {
+        "mode": "gelu",
+        "target": "calculate_gelu",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/gelu.h"
+      },
+      {
+        "mode": "gelu",
+        "target": "calculate_gelu_tanh_fast",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/gelu.h"
+      },
+      {
+        "mode": "erf",
+        "target": "calculate_erf",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/erf_erfc.h"
+      },
+      {
+        "mode": "erfc",
+        "target": "calculate_erfc",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/erf_erfc.h"
+      },
+      {
+        "mode": "polygamma",
+        "target": "calculate_polygamma",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/polygamma.h"
+      },
+      {
+        "mode": "bitwise_not",
+        "target": "calculate_bitwise_not",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/bitwise_not.h"
+      },
+      {
+        "mode": "relu_max",
+        "target": "_relu_max_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/relu.h"
+      },
+      {
+        "mode": "mish",
+        "target": "calculate_mish",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/mish.h"
+      },
+      {
+        "mode": "cbrt",
+        "target": "calculate_cube_root",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/cbrt.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_round_to_bfp",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "sigmoid",
+        "target": "calculate_sigmoid",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "silu",
+        "target": "calculate_silu",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "tanh",
+        "target": "calculate_tanh",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "square",
+        "target": "calculate_square",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "abs",
+        "target": "calculate_abs",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "sign",
+        "target": "calculate_sign",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "tiled_prod",
+        "target": "calculate_tiled_prod",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "exp2",
+        "target": "calculate_exp2",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "heaviside",
+        "target": "calculate_heaviside",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "expm1",
+        "target": "calculate_expm1",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "reduce",
+        "target": "calculate_reduce",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "power",
+        "target": "calculate_unary_power",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "power",
+        "target": "calculate_unary_power_iterative",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "log",
+        "target": "calculate_log",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h",
+        "mode_by_index": [
+          2,
+          {
+            "0": "log",
+            "1": "log_with_base"
+          }
+        ]
+      },
+      {
+        "mode": "sine",
+        "target": "calculate_sine",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/trigonometry.h"
+      },
+      {
+        "mode": "cosine",
+        "target": "calculate_cosine",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/trigonometry.h"
+      },
+      {
+        "mode": "tan",
+        "target": "calculate_tan",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/trigonometry.h"
+      },
+      {
+        "mode": "cosh",
+        "target": "calculate_cosh",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/trigonometry.h"
+      },
+      {
+        "mode": "sinh",
+        "target": "calculate_sinh",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/trigonometry.h"
+      },
+      {
+        "mode": "acos",
+        "target": "calculate_acos",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/trigonometry.h"
+      },
+      {
+        "mode": "acosh",
+        "target": "calculate_acosh",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/trigonometry.h"
+      },
+      {
+        "mode": "asin",
+        "target": "calculate_asin",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/trigonometry.h"
+      },
+      {
+        "mode": "asinh",
+        "target": "calculate_asinh",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/trigonometry.h"
+      },
+      {
+        "mode": "atan",
+        "target": "calculate_atan",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/trigonometry.h"
+      },
+      {
+        "mode": "atanh",
+        "target": "calculate_atanh",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/trigonometry.h"
+      },
+      {
+        "mode": "unary_ge",
+        "target": "calculate_unary_ge",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/comp.h"
+      },
+      {
+        "mode": "unary_le",
+        "target": "calculate_unary_le",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/comp.h"
+      },
+      {
+        "mode": "unary_gt",
+        "target": "calculate_unary_gt",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/comp.h"
+      },
+      {
+        "mode": "unary_lt",
+        "target": "calculate_unary_lt",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/comp.h"
+      },
+      {
+        "mode": "unary_eq",
+        "target": "calculate_unary_eq",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/comp.h"
+      },
+      {
+        "mode": "unary_ne",
+        "target": "calculate_unary_ne",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/comp.h"
+      },
+      {
+        "mode": "equal_zero",
+        "target": "calculate_comp",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/comp.h",
+        "mode_by_index": [
+          1,
+          {
+            "greater_than_zero": "greater_than_zero",
+            "less_than_zero": "less_than_zero",
+            "greater_than_equal_zero": "greater_than_equal_zero",
+            "less_than_equal_zero": "less_than_equal_zero",
+            "equal_zero": "equal_zero",
+            "not_equal_zero": "not_equal_zero"
+          }
+        ]
+      },
+      {
+        "mode": "unary_max",
+        "target": "calculate_unary_max_min",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h",
+        "mode_by_index": [
+          0,
+          {
+            "1": "unary_max",
+            "0": "unary_min"
+          }
+        ]
+      },
+      {
+        "mode": "alt_complex_rotate90",
+        "target": "calculate_alt_complex_rotate90",
+        "source": "tt_metal/hw/inc/api/compute/compute_kernel_api.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_fp32_to_fp16b",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_fp32_to_int32",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_fp32_to_uint16",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_fp32_to_uint32",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_fp32_to_uint8",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_int32_to_fp16b",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_int32_to_fp32",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_int32_to_uint16",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_int8_to_fp32",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_int8_to_int32",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_uint16_to_fp16b",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_uint16_to_fp32",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_uint16_to_uint32",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_uint32_to_fp16b",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_uint32_to_fp32",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_uint32_to_uint16",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "typecast",
+        "target": "calculate_typecast_uint_to_uint8",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/typecast.h"
+      },
+      {
+        "mode": "mask",
+        "target": "calculate_mask",
+        "source": "tt_metal/hw/inc/api/compute/mask.h"
+      },
+      {
+        "mode": "mask",
+        "target": "calculate_mask_posinf",
+        "source": "tt_metal/hw/inc/api/compute/mask.h"
+      },
+      {
+        "target": "sdpa_calculate_exponential_face",
+        "mode": "exponential",
+        "arch": "bh",
+        "source": "tt-train/sources/ttml/metal/common/sdpa_compute_utils_common.hpp",
+        "site": "tt-train/sources/ttml/metal/common/sdpa_compute_utils_common.hpp"
+      },
+      {
+        "target": "sdpa_calculate_exponential_first_column",
+        "mode": "exponential",
+        "arch": "bh",
+        "source": "tt-train/sources/ttml/metal/common/sdpa_compute_utils_common.hpp",
+        "site": "tt-train/sources/ttml/metal/common/sdpa_compute_utils_common.hpp"
+      },
+      {
+        "target": "sfpi_exp",
+        "arch": "wh",
+        "no_init": true,
+        "source": "tt-train/sources/ttml/metal/common/sdpa_compute_utils_common.hpp",
+        "site": "tt-train/sources/ttml/metal/common/sdpa_compute_utils_common.hpp",
+        "reason": "The Wormhole path calls SFPI accurate exp directly and the paired init has no WH body."
+      },
+      {
+        "target": "calculate_exponential_first_column",
+        "mode": "exponential",
+        "source": "ttnn/cpp/ttnn/operations/transformer/sdpa/device/kernels/compute/compute_common.hpp"
+      },
+      {
+        "target": "calculate_recip_first_column",
+        "mode": "reciprocal",
+        "source": "ttnn/cpp/ttnn/operations/transformer/sdpa/device/kernels/compute/compute_common.hpp"
+      },
+      {
+        "mode": "isinf",
+        "target": "_calculate_sfpu_isinf_isnan_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/isinf_isnan.h",
+        "mode_by_index": [
+          0,
+          {
+            "isinf": "isinf",
+            "isposinf": "isposinf",
+            "isneginf": "isneginf",
+            "isnan": "isnan",
+            "isfinite": "isfinite"
+          }
+        ]
+      },
+      {
+        "mode": "topk_local_sort",
+        "target": "calculate_bitonic_topk_phases_steps",
+        "source": "tt_metal/hw/inc/api/compute/topk.h",
+        "check_callback": true,
+        "init_callback": "topk_init"
+      },
+      {
+        "mode": "topk_local_sort",
+        "target": "calculate_bitonic_topk_merge",
+        "source": "tt_metal/hw/inc/api/compute/topk.h",
+        "check_callback": true,
+        "init_callback": "topk_init"
+      },
+      {
+        "mode": "topk_local_sort",
+        "target": "calculate_bitonic_topk_rebuild",
+        "source": "tt_metal/hw/inc/api/compute/topk.h",
+        "check_callback": true,
+        "init_callback": "topk_init"
+      },
+      {
+        "mode": "cumsum",
+        "target": "calculate_cumsum",
+        "source": "tt_metal/hw/inc/api/compute/cumsum.h"
+      },
+      {
+        "mode": "unused",
+        "target": "_calculate_floor_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/rounding.h"
+      },
+      {
+        "mode": "unused",
+        "target": "_calculate_round_",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/rounding.h"
+      },
+      {
+        "mode": "unused",
+        "target": "calculate_mul_int32",
+        "source": "tt_metal/hw/inc/api/compute/eltwise_unary/binop_with_scalar.h",
+        "check_callback": true,
+        "init_callback": "mul_int32_unary_init"
+      }
+    ],
+    "binary": {
+      "init": "llk_math_eltwise_binary_sfpu_init",
+      "execute": "_llk_math_eltwise_binary_sfpu_params_",
+      "source": "llk_sfpu/llk_math_eltwise_binary_sfpu_macros.h",
+      "functions": [
+        {
+          "mode": "unused",
+          "target": "calculate_sfpu_binary_mul",
+          "source": "tt_metal/hw/inc/api/compute/eltwise_binary_sfpu.h",
+          "init_callback": "sfpu_binary_init",
+          "selector": "MUL"
+        },
+        {
+          "mode": "unused",
+          "target": "calculate_sfpu_binary_div",
+          "source": "tt_metal/hw/inc/api/compute/eltwise_binary_sfpu.h",
+          "init_callback": "sfpu_binary_init",
+          "selector": "DIV"
+        },
+        {
+          "mode": "unused",
+          "target": "calculate_sfpu_binary",
+          "source": "tt_metal/hw/inc/api/compute/eltwise_binary_sfpu.h",
+          "init_callback": "sfpu_binary_init",
+          "compare": {
+            "BinaryOp": [
+              1,
+              1
+            ]
+          },
+          "common_setup": {
+            "source": "tt-train/sources/ttml/metal/optimizers/adamw/device/kernels/compute/adamw_kernel.cpp:104-106",
+            "reason": "Scalar and square init also supply the common setup used by ADD and SUB. See ckernel_sfpu_binary.h:315-322.",
+            "parameter": 1,
+            "values": [
+              "ADD",
+              "SUB"
+            ],
+            "after": [
+              "unused",
+              "square"
+            ],
+            "family": "unary",
+            "callback": ""
+          }
+        },
+        {
+          "mode": "unused",
+          "target": "copy_dest_value",
+          "source": "tt_metal/hw/inc/api/compute/copy_dest_values.h",
+          "init_callback": "copy_dest_value_init",
+          "check_callback": true,
+          "common_setup": {
+            "source": "llk_sfpu/ckernel_sfpu_copy_dest_values.h:66-67",
+            "reason": "The copy callback is empty on both targets. Check for common SFPU setup."
+          }
+        },
+        {
+          "mode": "max",
+          "target": "calculate_binary_max_min",
+          "source": "tt_metal/hw/inc/api/compute/binary_max_min.h",
+          "mode_by_index": [
+            0,
+            {
+              "1": "max",
+              "0": "min"
+            }
+          ]
+        },
+        {
+          "mode": "unused",
+          "target": "calculate_clamped_silu_glu",
+          "source": "tt_metal/hw/inc/api/compute/clamped_silu_glu.h",
+          "init_callback": "clamped_silu_glu_init",
+          "check_callback": true
+        },
+        {
+          "mode": "unused",
+          "target": "_calculate_sfpu_binary_bcast_full_tile_",
+          "source": "tt_metal/hw/inc/api/compute/sfpu_binary_bcast.h",
+          "init_callback": "_sfpu_binary_bcast_init_",
+          "compare": {
+            "BroadcastType": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "mode": "eq",
+          "target": "calculate_binary_comp_fp32",
+          "source": "tt_metal/hw/inc/api/compute/eltwise_binary_sfpu.h",
+          "mode_by_index": [
+            2,
+            {
+              "eq": "eq",
+              "ne": "ne",
+              "lt": "lt",
+              "gt": "gt",
+              "le": "le",
+              "ge": "ge"
+            }
+          ]
+        }
+      ]
+    },
+    "ternary": {
+      "init": "llk_math_eltwise_ternary_sfpu_init",
+      "execute": "_llk_math_eltwise_ternary_sfpu_params_",
+      "source": "llk_sfpu/llk_math_eltwise_ternary_sfpu_macros.h",
+      "functions": [
+        {
+          "mode": "where",
+          "target": "_calculate_where_",
+          "source": "tt_metal/hw/inc/api/compute/eltwise_unary/where.h",
+          "init_callback": "_init_where_",
+          "compare": {
+            "Approximate": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "mode": "addcmul",
+          "target": "calculate_addcmul",
+          "source": "tt_metal/hw/inc/api/compute/eltwise_unary/addcmul.h"
+        },
+        {
+          "mode": "mac",
+          "target": "calculate_mac",
+          "source": "tt_metal/hw/inc/api/compute/eltwise_unary/mac.h"
+        },
+        {
+          "mode": "snake_beta",
+          "target": "calculate_snake_beta",
+          "source": "tt_metal/hw/inc/api/compute/eltwise_unary/snake_beta.h"
+        }
+      ]
+    },
+    "extra_threads": [
+      "PACK"
+    ],
+    "extra_source": "tt_metal/hw/inc/api/compute/eltwise_unary/exp.h",
+    "independent_slots": {
+      "fill": {
+        "slot": "SfpuFill",
+        "source": "ttnn/cpp/ttnn/kernel_lib/eltwise/core/chain.inl#is_sfpu_op_v",
+        "reference": "llk_sfpu/llk_math_eltwise_unary_sfpu_init.h",
+        "reason": "Fill does not replace the SFPU MOP or ADDR_MOD_7."
+      }
+    },
+    "preserves": [
+      {
+        "mode": "exponential",
+        "callback": "exp_init",
+        "keeps": "sdpa-reduce-row",
+        "thread": "PACK",
+        "source": "tt_metal/tt-llk/tt_llk_blackhole/common/inc/sfpu/experimental/ckernel_sfpu_sdpa_reduce_row.h:90-96",
+        "reason": "Row setup sets ADDRMOD and common SFPU config. experimental/sdpa.h:379,487 rebuilds replay before use."
+      },
+      {
+        "mode": "reciprocal",
+        "callback": "qwen38_reciprocal_init",
+        "keeps": "sqrt",
+        "thread": "MATH",
+        "source": "models/demos/blackhole/qwen38_flash_next/ttnn/fused/kernels/source_reciprocal.h:7-11,87-95",
+        "reason": "This local reciprocal explicitly preserves sqrt constants. The upstream reciprocal is different."
+      },
+      {
+        "mode": "unused",
+        "callback": "sfpu_binary_init",
+        "selectors": [
+          "ADD",
+          "SUB",
+          "MUL"
+        ],
+        "keeps": "typecast",
+        "thread": "MATH",
+        "source": "llk_sfpu/ckernel_sfpu_binary.h:315-322",
+        "reason": "Ordinary binary arithmetic does not install competing typecast tables."
+      },
+      {
+        "mode": "snake_beta",
+        "callback": "snake_beta_init",
+        "keeps": "unused",
+        "previous_callback": "sfpu_binary_init",
+        "previous_selectors": [
+          "ADD",
+          "SUB",
+          "MUL"
+        ],
+        "thread": "MATH",
+        "source": "llk_sfpu/ckernel_sfpu_binary.h:315-322",
+        "reason": "An earlier explicit ADD/SUB/MUL init has no private replay or constant table for this callback to replace. Keep comparing its selector."
+      },
+      {
+        "mode": "exponential",
+        "callback": "exp_init",
+        "keeps": "unused",
+        "previous_callback": "sfpu_binary_init",
+        "previous_selectors": [
+          "ADD",
+          "SUB",
+          "MUL"
+        ],
+        "thread": "MATH",
+        "source": "llk_sfpu/ckernel_sfpu_binary.h:315-322",
+        "reason": "An earlier explicit ADD/SUB/MUL init has no private replay or constant table for this callback to replace. Keep comparing its selector."
+      },
+      {
+        "mode": "unused",
+        "callback": "",
+        "keeps": "unused",
+        "previous_callback": "sfpu_binary_init",
+        "previous_selectors": [
+          "ADD",
+          "SUB",
+          "MUL"
+        ],
+        "thread": "MATH",
+        "source": "llk_sfpu/ckernel_sfpu_binary.h:315-322",
+        "reason": "An earlier explicit ADD/SUB/MUL init has no private replay or constant table for this callback to replace. Keep comparing its selector."
+      }
+    ]
+  },
+  "deprecated": [
+    {
+      "calls": [
+        "copy_dest_values"
+      ],
+      "kind": "deprecated-api",
+      "severity": "warning",
+      "non_template": true,
+      "arity": 2,
+      "source": "tt_metal/hw/inc/api/compute/copy_dest_values.h",
+      "replacement": "copy_dest_values<DataFormat>"
+    },
+    {
+      "calls": [
+        "copy_tile_init",
+        "copy_tile_to_dst_init_short",
+        "copy_tile_to_dst_init_short_with_dt",
+        "unary_op_init_common",
+        "init_sfpu"
+      ],
+      "source": "https://github.com/tenstorrent/tt-metal/blob/65e51a17e968/.github/deprecations.json",
+      "replacement": "compute_kernel_hw_startup and copy_init"
+    },
+    {
+      "calls": [
+        "mm_init",
+        "mm_block_init",
+        "mm_init_short",
+        "mm_block_init_short",
+        "mm_init_short_with_dt",
+        "mm_block_init_short_with_dt",
+        "mm_block_init_short_with_both_dt"
+      ],
+      "source": "https://github.com/tenstorrent/tt-metal/blob/28e2841a2b93/.github/deprecations.json",
+      "replacement": "compute_kernel_hw_startup<SrcOrder::Reverse> and matmul_init / matmul_block_init"
+    },
+    {
+      "calls": [
+        "transpose_wh_init",
+        "transpose_wh_init_short",
+        "transpose_wh_dest_init_short"
+      ],
+      "source": "https://github.com/tenstorrent/tt-metal/blob/28e2841a2b93/.github/deprecations.json",
+      "replacement": "transpose_init or transpose_dest_init"
+    }
+  ],
+  "shared_scalars": [
+    {
+      "thread": "MATH",
+      "arch": "bh",
+      "name": "throttled_mop_status",
+      "source": "tt_metal/hw/inc/api/compute/matmul.h"
+    }
+  ],
+  "auxiliary": [
+    {
+      "thread": "PACK",
+      "calls": [
+        "llk_pack_dest_init",
+        "llk_init_packer_dest_offset_registers"
+      ],
+      "source": "llk_pack_common_api.h",
+      "effect": "Initialize the destination offset, with no OperationPack transition."
+    },
+    {
+      "thread": "MATH",
+      "calls": [
+        "llk_math_pack_sync_init"
+      ],
+      "source": "llk_math_common_api.h",
+      "effect": "Initialize synchronization, with no FPU operation transition."
+    },
+    {
+      "thread": "MATH",
+      "calls": [
+        "llk_math_eltwise_unary_datacopy_zero_flag_init"
+      ],
+      "source": "experimental/2_0/llk_math_unary_datacopy.h",
+      "effect": "Update the zero flag without changing the operation."
+    },
+    {
+      "thread": "MATH",
+      "calls": [
+        "llk_math_sfpu_init_once"
+      ],
+      "source": "llk_sfpu/llk_math_eltwise_unary_sfpu_init.h",
+      "effect": "Programs common SFPU configuration without selecting a typed operation."
+    },
+    {
+      "thread": "PACK",
+      "calls": [
+        "llk_pack_reduce_uninit"
+      ],
+      "source": "experimental/2_0/llk_reduce.h",
+      "effect": "The descriptor overload clears the reduce mask. It does not reset the active pack operation."
+    },
+    {
+      "thread": "MATH",
+      "calls": [
+        "llk_math_generalized_moe_gate_transpose_dest_single_face_common_init"
+      ],
+      "source": "experimental/llk_math_generalized_moe_gate_transpose_dest_single_face_api.h",
+      "effect": "Shared address setup. Individual step entry points select each transpose operation."
+    },
+    {
+      "thread": "MATH",
+      "calls": [
+        "llk_math_deepseek_moe_gate_transpose_dest_single_face_common_init"
+      ],
+      "source": "ttnn/cpp/ttnn/operations/experimental/deepseek/moe/deepseek_moe_gate/device/kernel_includes/tt_metal/hw/ckernels/{arch}/metal/llk_api/llk_math_deepseek_moe_gate_transpose_dest_single_face_api.h",
+      "effect": "Shared address setup. Individual step entry points select each transpose operation."
+    },
+    {
+      "thread": "PACK",
+      "calls": [
+        "llk_unpack_AB_custom_mm_compressed_init"
+      ],
+      "source": "models/demos/deepseek_v3_b1/kernel_includes/tt_metal/hw/ckernels/blackhole/metal/llk_api/llk_custom_mm_compressed_common.h",
+      "effect": "The wrapper body is inside UNPACK and compiles to a no-op on this thread."
+    },
+    {
+      "thread": "MATH",
+      "calls": [
+        "llk_unpack_AB_custom_mm_compressed_init"
+      ],
+      "source": "models/demos/deepseek_v3_b1/kernel_includes/tt_metal/hw/ckernels/blackhole/metal/llk_api/llk_custom_mm_compressed_common.h",
+      "effect": "The wrapper body is inside UNPACK and compiles to a no-op on this thread."
+    }
+  ],
+  "callback_contracts": [
+    {
+      "source": "ttnn/cpp/ttnn/kernel_lib/reduce_helpers_compute.hpp",
+      "accessor": "compute_kernel_lib::AccumulationConfig::wait_front",
+      "member": "accumulator_wait_front",
+      "callee": "DataflowBuffer::wait_front",
+      "method": "compute_kernel_lib::AccumulationConfig::bind<DataflowBuffer>",
+      "effect": "Buffer synchronization. Require the captured thunk and its callee to be free of ordering events."
+    },
+    {
+      "source": "ttnn/cpp/ttnn/kernel_lib/reduce_helpers_compute.hpp",
+      "accessor": "compute_kernel_lib::AccumulationConfig::pop_front",
+      "member": "accumulator_pop_front",
+      "callee": "DataflowBuffer::pop_front",
+      "method": "compute_kernel_lib::AccumulationConfig::bind<DataflowBuffer>",
+      "effect": "Buffer synchronization. Require the captured thunk and its callee to be free of ordering events."
+    }
+  ],
+  "sentinel": {
+    "source": "tt_metal/hw/inc/api/compute/sentinel/sentinel_core.h",
+    "owner": "ckernel::SentinelCore::",
+    "name": "ckernel::ComputeKernelSentinelImpl<>::",
+    "operands": [
+      "m_srca_cb",
+      "m_srcb_cb",
+      "m_pack_cb"
+    ],
+    "enabled": "m_enabled",
+    "initial": "Read the actual default member initializer. Model the single instance only through the public wrapper in compute_kernel_sentinel.h."
+  },
+  "external_reads": [
+    {
+      "callee": "get_common_arg_val<long unsigned int>",
+      "arity": 1,
+      "result": "unknown",
+      "source": "tt_metal/hw/inc/api/compute/common.h",
+      "caller": "tt_metal/hw/inc/api/tensor/local_tensor_accessor.h",
+      "effect": "Reads a 32-bit common runtime scalar. The source fragment may only see the declaration in tensor_accessor_args.h. This is not a link check."
+    }
+  ]
+}
