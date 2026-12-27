@@ -1,0 +1,535 @@
+{
+  "coverage_sha256": "af9a6ca5edd287932f02f844af39fb75e683adbfb5ec33c2525a8fccfd2e0f84",
+  "notes": {
+    "arrivals": {
+      "basis": "correlation",
+      "reason": "shared_expert_compute.cpp:374-399 initializes the first chunk unconditionally. Only two_arrivals can replace it with DEST_TO_SRCA at 397, and that same flag forces the next add_init at 385 before 389.",
+      "verdict": "FP"
+    },
+    "bilinear-pack": {
+      "basis": "exit-policy",
+      "reason": "bilinear.cpp uses untilize from 99 for the pack at 56 and exits at 111 with no matching teardown. This is an unmatched pair under the proposed exit rule. No subsequent operation is required for this rule. Whether the API requires cleanup at kernel exit is a separate LLK policy question.",
+      "verdict": "TP"
+    },
+    "bilinear-unpack": {
+      "basis": "exit-policy",
+      "reason": "bilinear.cpp uses tilizeA_B from 98 for the block at 46 and exits at 111 with no matching teardown. This is an unmatched pair under the proposed exit rule. No subsequent operation is required for this rule. Whether the API requires cleanup at kernel exit is a separate LLK policy question.",
+      "verdict": "TP"
+    },
+    "broadcast-math": {
+      "basis": "no-op",
+      "reason": "The current WH and BH math unary datacopy uninit bodies in llk_math_eltwise_unary_datacopy.h are empty. The broadcast policy does flag an absent call. Charge it as noise for mandatory cleanup on these targets pending LLK review.",
+      "verdict": "FP"
+    },
+    "broadcast-unpack": {
+      "basis": "no-op",
+      "reason": "The current WH and BH _llk_unpack_A_uninit_ bodies in llk_unpack_A.h are empty. The broadcast policy does flag an absent call. Charge it as noise for mandatory cleanup on these targets pending LLK review.",
+      "verdict": "FP"
+    },
+    "conv-cache": {
+      "basis": "infeasible",
+      "reason": "qkv_causal_conv1d_silu.cpp:35 starts current_block at ~0U. The first valid block goes through matmul setup at 62 before execution at 70. Unchanged blocks reuse it.",
+      "verdict": "FP"
+    },
+    "copy-2-0-355": {
+      "basis": "parameter",
+      "reason": "pack_block_2_0.cpp:38/46 mixes explicit experimental/2_0/tile_move_copy.h initialization (default false) with a legacy copy (true). Both bind CB 0. BH llk_unpack_A_api.h records UnpackToDest in the sanitizer. Repeated with 64 BF16 tiles using the corresponding test descriptor. This is an explicit pair, outside the folded API exclusion.",
+      "verdict": "TP"
+    },
+    "copy-2-0-365": {
+      "basis": "parameter",
+      "reason": "reconfig_srca_2_0.cpp:32/40 mixes explicit experimental/2_0/tile_move_copy.h initialization (default false) with a legacy copy (true). Both bind CB 0. BH llk_unpack_A_api.h records UnpackToDest in the sanitizer. Repeated with 64 BF16 tiles using the corresponding test descriptor. This is an explicit pair, outside the folded API exclusion.",
+      "verdict": "TP"
+    },
+    "copy-3m-pack": {
+      "basis": "advisory",
+      "reason": "eltwise_copy_3m.cpp calls llk_pack_init on line 37 before llk_pack_hw_configure on line 38. The ordering is observable. Determine whether this low-level test relies on a deliberate exception before editing it.",
+      "verdict": "TP"
+    },
+    "copy-3m-unpack": {
+      "basis": "advisory",
+      "reason": "eltwise_copy_3m.cpp calls llk_unpack_A_init on line 54 before llk_unpack_hw_configure on line 56. The ordering is observable. Determine whether this low-level test relies on a deliberate exception before editing it.",
+      "verdict": "TP"
+    },
+    "down-cols": {
+      "basis": "infeasible",
+      "reason": "shared_expert_compute.cpp:693 starts each down pass with init_columns=0. Positive columns at 709-711 force init at 264-266 before 269. The cited other phases cannot supply the first active setup of a pass.",
+      "verdict": "FP"
+    },
+    "down-row": {
+      "basis": "exit-policy",
+      "reason": "down_compute.cpp opens pack_untilize_dest_init at 98 on the row-major path. Packing at 216/220 is followed by a return at 251 without a matching teardown. This is an unmatched pair under the proposed exit rule. No subsequent operation is required for this rule. Whether the API requires cleanup at kernel exit is a separate LLK policy question.",
+      "verdict": "TP"
+    },
+    "gang-owner": {
+      "basis": "infeasible",
+      "reason": "The owner predicate q == 2*(G-1) controls both setup and output in gang_compute.hpp:191-220 or its prefill counterpart at 168-197. Mixing owner and non-owner paths creates both the alleged untilize-after-pack and the reverse.",
+      "verdict": "FP"
+    },
+    "gate-throttle": {
+      "basis": "correlation",
+      "reason": "gate_matmul.hpp:22-34 uses the same parity of the throttle value in init and execution. Updates at 50-52 restore a matching configuration. Opposite throttle branches cannot describe that pair.",
+      "verdict": "FP"
+    },
+    "group-attn": {
+      "basis": "infeasible",
+      "reason": "group_attn_matmul_device_operation.cpp:41-51 requires batch 32 (Mt=1) and bounds Q_HEADS by the grid. group_attn_matmul_program_factory.cpp:118-135,515,598 gives at most one batch per core. A second matmul at 109 after the tilize at 160 is outside that launch.",
+      "verdict": "FP"
+    },
+    "last-mask": {
+      "basis": "infeasible",
+      "reason": "softmax_large_tensor.cpp:310-313 changes to DEST_TO_SRCB only for the last block. The change at 360-361 is restricted to its last tile. Neither can reach the old operation in a later iteration under those bounds.",
+      "verdict": "FP"
+    },
+    "legacy-copy-dest": {
+      "basis": "advisory",
+      "reason": "The call uses the deprecated non-format overload listed in .github/deprecations.json. The replacement takes a DataFormat template argument. This is an execution API, counted separately from deprecated initializers.",
+      "verdict": "TP"
+    },
+    "loop-004-33": {
+      "basis": "loop",
+      "reason": "The inner stream loop visits s=1,2,3 with unchanged copy parameters. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-006-48": {
+      "basis": "loop",
+      "reason": "The emitted matmul loop uses four groups per core (j=0..3). The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-013-48": {
+      "basis": "loop",
+      "reason": "The emitted matmul loop uses four groups per core (j=0..3). The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-021-116": {
+      "basis": "loop-conditional",
+      "reason": "The attention key count nk is read at runtime. The i loop beginning at 1 can repeat for nk >= 3. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-022-40": {
+      "basis": "loop",
+      "reason": "The helper is called from the KT loop with i=1..3 and a fixed source. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-024-116": {
+      "basis": "loop-conditional",
+      "reason": "The attention key loop starts at i=1. It needs at least three keys to repeat. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-025-116": {
+      "basis": "loop-conditional",
+      "reason": "The attention key loop starts at i=1. It needs at least three keys to repeat. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-028-171": {
+      "basis": "loop-conditional",
+      "reason": "The attention helper is reused for multiple keys or output blocks when nk_j or n2 spans multiple iterations. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-032-440": {
+      "basis": "loop",
+      "reason": "The kernel walks s=1..3. The stream index changes the tile offset, leaving the setup arguments fixed. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-032-524": {
+      "basis": "loop",
+      "reason": "The kernel walks s=1..3. The stream index changes the tile offset, leaving the setup arguments fixed. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-050-43": {
+      "basis": "loop-conditional",
+      "reason": "The loop excludes the last input tile and can repeat when n_tiles >= 3. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-057-93": {
+      "basis": "loop",
+      "reason": "head_tiles=4 and the d loop selects different offsets inside the same source buffer. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-059-137": {
+      "basis": "loop",
+      "reason": "The two normalization steps share the same copy setup. They use different SFPU callbacks, which are tracked separately. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-060-130": {
+      "basis": "loop",
+      "reason": "The two normalization steps share the same copy setup. They use different SFPU callbacks, which are tracked separately. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-079-28": {
+      "basis": "loop",
+      "reason": "head_tiles=8 and group_tiles=4 at line 16 yield two groups with unchanged copy setup. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-085-742": {
+      "basis": "infeasible",
+      "reason": "The calls at 102,136,239 supply ReduceInputBlockShape::row(Wt) or of(1,1,1). Both yield Ht=1 in reduce_helpers_compute.inl:1218.",
+      "verdict": "FP"
+    },
+    "loop-110-876": {
+      "basis": "infeasible",
+      "reason": "num_tree_reduction_steps=1 allows at most one increment at flash_mla.hpp:769-774. The loop at 875 excludes the first contributor.",
+      "verdict": "FP"
+    },
+    "loop-153-60": {
+      "basis": "conservative",
+      "reason": "The dispatch metadata uses ceil(n[e]/32) per expert (dispatch_common.hpp:37-42). Here RT=1, consistent with at most 32 tokens under the launcher contract (expert_stream/op.py:1646-1649,1722). A repeated pass would require another assignment of a token to that expert. The profile also uses J=1 instead of MAX_PICKS. No repeated pass has been substantiated for this specialization.",
+      "verdict": "FP"
+    },
+    "loop-158-61": {
+      "basis": "loop-conditional",
+      "reason": "Split-K work can cover multiple entries in the assigned interval [w0,w1). The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-161-699": {
+      "basis": "loop",
+      "reason": "Vt=4 and n0 advances by two. The two output groups use the same source. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-162-808": {
+      "basis": "loop",
+      "reason": "The compiled n0 loop has bound 3 inclusive and a step of two. The two groups use the same copy setup. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-163-753": {
+      "basis": "loop",
+      "reason": "The compiled n0 loop has bound 3 inclusive and a step of two. The two groups use the same copy setup. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-166-674": {
+      "basis": "loop-conditional",
+      "reason": "The column group repeats the copy setup when count exceeds one. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-173-83": {
+      "basis": "loop",
+      "reason": "The per-token loop has 32 iterations with a fixed scalar broadcast pair. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-175-33": {
+      "basis": "loop-conditional",
+      "reason": "The number of columns is runtime input 1. Two or more columns can repeat the copy. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-177-370": {
+      "basis": "infeasible",
+      "reason": "G is compile-time argument 17, equal to one at ba_compute.cpp:58. Lines 473,480-481 bound ns by two even with the sink. jb starts at four at 487.",
+      "verdict": "FP"
+    },
+    "loop-187-64": {
+      "basis": "loop",
+      "reason": "Both values of d in the two-iteration loop request the same copy setup. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-206-74": {
+      "basis": "loop-conditional",
+      "reason": "The row loop at 479 or the QUAD loops at 280,381 can repeat the reported setup. Do not rely on the c0 loop at 162, which has stride eight and NBGT_L at most eight in this profile. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-206-79": {
+      "basis": "loop-conditional",
+      "reason": "The row loop at 479 or the QUAD loops at 280,381 can repeat the reported setup. Do not rely on the c0 loop at 162, which has stride eight and NBGT_L at most eight in this profile. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-209-177": {
+      "basis": "loop",
+      "reason": "Both moment counts are 8 with DST_BATCH_TILES=4 at 60-66. The selected matrix pair is fixed across the two batches. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-209-199": {
+      "basis": "loop",
+      "reason": "Both moment counts are 8 with DST_BATCH_TILES=4 at 60-66. The selected matrix pair is fixed across the two batches. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-388-110": {
+      "basis": "loop-conditional",
+      "reason": "The width loop takes ndst tiles per pass. More than one pass requires Wt > ndst. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-479-345": {
+      "basis": "infeasible",
+      "reason": "Compile-time arguments 3,4 and 8 are one. In reduce_helpers_compute.inl:411 current_outputs is bounded by Wt, hence at most one.",
+      "verdict": "FP"
+    },
+    "loop-497-33": {
+      "basis": "loop-conditional",
+      "reason": "The same copy setup is entered for each block when num_blocks exceeds one. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-598-69": {
+      "basis": "loop-conditional",
+      "reason": "More than one full chunk is possible when the tile count is at least twice num_tiles_per_cycle. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-633-1097": {
+      "basis": "loop-conditional",
+      "reason": "The outer width loop in chain.inl:3429 can invoke the same input preparation at 1097 for successive width blocks. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-634-1097": {
+      "basis": "loop-conditional",
+      "reason": "The outer width loop in chain.inl:3429 can invoke the same input preparation at 1097 for successive width blocks. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-636-1097": {
+      "basis": "loop-conditional",
+      "reason": "The outer width loop in chain.inl:3429 can invoke the same input preparation at 1097 for successive width blocks. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-637-31": {
+      "basis": "loop-conditional",
+      "reason": "The input copy is repeated when num_tiles exceeds one. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-685-39": {
+      "basis": "infeasible",
+      "reason": "The profile has num_n_blocks=1. all_to_all_matmul_planner.cpp:584-624,750-751 bounds the assigned [nb0,nb1) interval by this total.",
+      "verdict": "FP"
+    },
+    "loop-716-235": {
+      "basis": "loop-conditional",
+      "reason": "The reduction over workers can enter the same add setup for consecutive workers. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-735-83": {
+      "basis": "loop",
+      "reason": "The per-token loop has 32 iterations with a fixed scalar broadcast pair. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-749-236": {
+      "basis": "loop",
+      "reason": "The call to transpose_tiles at line 298 passes Kt=4 for the captured BH launch and Kt=2 in the WH profile. Only the tile ordinal changes. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-750-236": {
+      "basis": "loop",
+      "reason": "The call to transpose_tiles at line 382 passes Kt=4 for the captured BH launch and Kt=2 in the WH profile. Only the tile ordinal changes. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-751-236": {
+      "basis": "loop",
+      "reason": "The call to transpose_tiles at line 956 passes Kt=4 for the captured BH launch and Kt=2 in the WH profile. Only the tile ordinal changes. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-758-742": {
+      "basis": "infeasible",
+      "reason": "Both Ct and batch_items are one. See work_batches.hpp:29-30. The row_tiles product passed as the height is one.",
+      "verdict": "FP"
+    },
+    "loop-772-289": {
+      "basis": "loop",
+      "reason": "The two geometry rows at 287 use the same scratch CB and copy mode. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-777-349": {
+      "basis": "infeasible",
+      "reason": "gate_up_holds_dest=1 disables the assignment at 554 inside the branch starting at 504. PendingPass is empty at 488, so its active predicate at 338 cannot enable the drain at 624.",
+      "verdict": "FP"
+    },
+    "loop-779-185": {
+      "basis": "infeasible",
+      "reason": "k_half_tiles=1 and engine_columns=1. moe_tail_program_factory.cpp:624,827-838 splits that single tile into the ranges passed to the loop at 184. A second window is impossible.",
+      "verdict": "FP"
+    },
+    "loop-796-146": {
+      "basis": "infeasible",
+      "reason": "The supplied block_depth and input_depth are one. The minimum at intimg_compute.cpp:271 caps the scan at a single tile.",
+      "verdict": "FP"
+    },
+    "loop-802-184": {
+      "basis": "loop-conditional",
+      "reason": "The scan revisits the same input setup for consecutive chunks of a row. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-803-69": {
+      "basis": "loop-conditional",
+      "reason": "Multiple in1 blocks can re-enter the multiply setup with the same inputs. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-842-742": {
+      "basis": "infeasible",
+      "reason": "moreh_layer_norm_large_kernel.cpp:136,158,205 uses single or row shapes. Ht is one at reduce_helpers_compute.inl:1218.",
+      "verdict": "FP"
+    },
+    "loop-844-742": {
+      "basis": "infeasible",
+      "reason": "moreh_layer_norm_small_kernel.cpp:183,205,248 supplies single or row shapes. Ht is one at reduce_helpers_compute.inl:1218.",
+      "verdict": "FP"
+    },
+    "loop-899-493": {
+      "basis": "infeasible",
+      "reason": "Wt and block_size are both one in the profile. generic::blocks at layernorm_welford.cpp:444 emits one block.",
+      "verdict": "FP"
+    },
+    "loop-917-56": {
+      "basis": "loop-conditional",
+      "reason": "The inner row loop can copy several tiles using the same input CB. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-925-70": {
+      "basis": "loop-conditional",
+      "reason": "The NCWt scan revisits the same source for successive columns or batches. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-926-90": {
+      "basis": "loop",
+      "reason": "The emitted width loop tests wt <= 1 and copies from the same logical buffer. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-951-187": {
+      "basis": "loop",
+      "reason": "Sq_chunk_t=2. The out-of-line configure_pack_width helper refreshes the pack MOP in both steps. Its comments at 180-186 explain why an automatic move is unsafe. The reported LLK init dominates the latch and retains a single known argument tuple for that slot. This advisory concerns the compiled loop only.",
+      "verdict": "TP"
+    },
+    "loop-951-765": {
+      "basis": "infeasible",
+      "reason": "resident_slots=1 limits the group and n_res at sparse_ring_streaming.hpp:1179,1216. The inner loop at 766 consumes the only slot in the first group.",
+      "verdict": "FP"
+    },
+    "mask-pass": {
+      "basis": "conservative",
+      "reason": "The trace skips the output configuration at chain.inl:2788 while carrying reduce_helpers_compute.inl:1093 to a later pack. A positive width is required to produce the masked tiles. A valid skipped-pass input has not been established.",
+      "verdict": "FP"
+    },
+    "moreh-min": {
+      "basis": "conservative",
+      "reason": "The Moreh softmax reduction combines later tiles with a live accumulator. See reduce_helpers_compute.inl:1347-1375 and the first-tile guard. The merged first-tile path does not establish missing dedicated min state. Count this as noise pending confirmation of SFPU resource sharing.",
+      "verdict": "FP"
+    },
+    "moreh-stats": {
+      "basis": "correlation",
+      "reason": "moreh_layer_norm_stats.hpp:125-174 selects the initial mode and restores the elementwise setup on entering that mode. The unchanged-mode path presupposes that the matching setup already ran. The conflicting path drops this mode test.",
+      "verdict": "FP"
+    },
+    "pool-pack": {
+      "basis": "exit-policy",
+      "reason": "compute_pool_2d.cpp starts untilize at 115. Row-major output skips the tiled conversion and its teardown at 211/213. The tiled branch can also rearm at 237/242. This is an unmatched pair under the proposed exit rule. No subsequent operation is required for this rule. Whether the API requires cleanup at kernel exit is a separate LLK policy question.",
+      "verdict": "TP"
+    },
+    "pool-unpack": {
+      "basis": "exit-policy",
+      "reason": "compute_pool_2d.cpp starts tilizeA_B at 113. Row-major output skips the tiled conversion and its teardown at 211/213. The tiled branch can also rearm at 237/242. This is an unmatched pair under the proposed exit rule. No subsequent operation is required for this rule. Whether the API requires cleanup at kernel exit is a separate LLK policy question.",
+      "verdict": "TP"
+    },
+    "project-bcast": {
+      "basis": "parameter",
+      "reason": "engine_norm_projection_compute.cpp:66 selects column broadcast. The copies at 68/69 request NONE at the LLK boundary. A specialized sequence can be intentional. Check the LLK contract before changing the math.",
+      "verdict": "TP"
+    },
+    "remote-two": {
+      "basis": "loop",
+      "reason": "The two-layer descriptor revisits the matmul init at 31 with identical operands. The otherwise matching one-layer control does not report it. A repeated setup is a review hint, not permission to hoist it.",
+      "verdict": "TP"
+    },
+    "restore-matmul": {
+      "basis": "correlation",
+      "reason": "In matmul_reduce_scatter_prefill_compute.cpp a reduction at 181 entails the restore guarded by any at 211 before another matmul at 284. A path that skips the restore must skip the reduction too.",
+      "verdict": "FP"
+    },
+    "router-cols": {
+      "basis": "correlation",
+      "reason": "shared_expert_compute.cpp:180 guards matmul_block_init_at with column_tiles != 0. The loop at 194 requires the identical predicate before matmul_block_at at 200 (matmul_fidelity.hpp:40-41,61-62).",
+      "verdict": "FP"
+    },
+    "same-buffer-32": {
+      "basis": "correlation",
+      "reason": "kda_item_c.cpp:296/301 passes in.cb unchanged through the nested tile loops. The two expansions select the same route for that operand. Losing its identity permits incompatible route combinations.",
+      "verdict": "FP"
+    },
+    "same-buffer-829": {
+      "basis": "correlation",
+      "reason": "The transpose initialized at 324 uses the same source as the helper call at 83. The two expansions select the same route for that operand. Losing its identity permits incompatible route combinations.",
+      "verdict": "FP"
+    },
+    "same-buffer-943": {
+      "basis": "correlation",
+      "reason": "chunk_gdn_math.hpp:737/740 and 1016/1020 bind the same GdnPrepCbs field in each init/execute pair. The two expansions select the same route for that operand. Losing its identity permits incompatible route combinations.",
+      "verdict": "FP"
+    },
+    "sdpa-compile-only": {
+      "basis": "fixture-init",
+      "reason": "sdpa_chunk_compile_limits.cpp invokes compute_sdpa_chunk directly at 16 without the row-reduction setup used by full callers. The PACK instantiation reaches both row reductions. This is a compile-limit fixture, with no inference about a device launch.",
+      "verdict": "TP"
+    },
+    "sentinel-exit": {
+      "basis": "exit-policy",
+      "reason": "The test sentinel ends with the LLK tilizeA_B setup at 134 still active at 136. This is an unmatched pair under the proposed exit rule. No subsequent operation is required for this rule. Whether the API requires cleanup at kernel exit is a separate LLK policy question.",
+      "verdict": "TP"
+    },
+    "sentinel-pack": {
+      "basis": "fixture-transition",
+      "reason": "compute_kernel_sentinel.cpp deliberately sweeps initializers. The PACK setup at 90 is replaced by pack init at 100 before untilize uninit. This exercises a real transition in a test, with no claim of an application failure.",
+      "verdict": "TP"
+    },
+    "sentinel-unpack": {
+      "basis": "fixture-transition",
+      "reason": "compute_kernel_sentinel.cpp deliberately sweeps initializers. The WH tilize setup at 100 is replaced by fast tilize at 103 without a reset. This exercises a real transition in a test, with no claim of an application failure.",
+      "verdict": "TP"
+    },
+    "single-group": {
+      "basis": "infeasible",
+      "reason": "The tilize inside the Mt and batch loops at 160 cannot repeat under this launcher. See group_attn_matmul_device_operation.cpp:41-51 and group_attn_matmul_program_factory.cpp:118-135,515,598.",
+      "verdict": "FP"
+    },
+    "sparse-alpha": {
+      "basis": "correlation",
+      "reason": "In sparse_ring_streaming.hpp:815-816 rescale initializes PACK exponential. n_alpha starts at zero and only grows under rescale && init at 824. The call at 863 is gated by n_alpha > 0 at 861.",
+      "verdict": "FP"
+    },
+    "sparse-matmul": {
+      "basis": "correlation",
+      "reason": "The shared matmul helper is called by multiple phases. In sparse_ring_streaming.hpp:572-594 positive cw first differs from mm_cw=0. The P@V width cache starts at zero (187,210-223), is reset after subtract (952), and the sum phase sets up directly at 989 before 993. Crossing these cache states produces incompatible transpose and init paths.",
+      "verdict": "FP"
+    },
+    "sparse-max": {
+      "basis": "correlation",
+      "reason": "sparse_ring_streaming.hpp:697 initializes last_w to zero. A positive width (537) forces setup at 722-727 before 730. The uninitializers at 707,724,744 require a nonzero prior width. Paths mixing those states are infeasible.",
+      "verdict": "FP"
+    },
+    "sparse-sub": {
+      "basis": "correlation",
+      "reason": "sparse_ring_streaming.hpp:186,328 initializes or resets st.init_cw to zero. Positive cw at 937-938 forces the broadcast subtract setup at 942-952 before 958. A flush that issued P@V resets that cache.",
+      "verdict": "FP"
+    },
+    "sum-pass": {
+      "basis": "conservative",
+      "reason": "softmax_large_tensor.cpp:630 makes num_dfb_passes positive for valid widths. Its loop at 721-739 must produce a final sum before the wait at 764 and two-operand reconfiguration at 767. A route carrying an unrelated prior format past that loop is insufficient evidence.",
+      "verdict": "FP"
+    },
+    "test-tilize-ab": {
+      "basis": "exit-policy",
+      "reason": "unpack_tilizeA_B.cpp calls its initializer at 38 (LLK at 14), uses the block at 44 and returns at 60. Only the WH test launch was identified. This is an unmatched pair under the proposed exit rule. No subsequent operation is required for this rule. Whether the API requires cleanup at kernel exit is a separate LLK policy question.",
+      "verdict": "TP"
+    },
+    "tilize-8x32": {
+      "basis": "exit-policy",
+      "reason": "tilize_8x32_kernel.cpp calls tilize_init at 18 and tilize_block at 20, then exits at 23. This is an unmatched pair under the proposed exit rule. No subsequent operation is required for this rule. Whether the API requires cleanup at kernel exit is a separate LLK policy question.",
+      "verdict": "TP"
+    },
+    "top32-int": {
+      "basis": "correlation",
+      "reason": "llk_math_top32_rm_init gates its internal transpose setup on the integer path. The corresponding execution uses the same type condition. The analysis paired floating setup with an integer transpose path.",
+      "verdict": "FP"
+    },
+    "topk-finish": {
+      "basis": "exit-policy",
+      "reason": "The PACK setup at 548 has a path to return at 935 with no intervening teardown. Other passes explicitly switch modes and need separate path reasoning. This is an unmatched pair under the proposed exit rule. No subsequent operation is required for this rule. Whether the API requires cleanup at kernel exit is a separate LLK policy question.",
+      "verdict": "TP"
+    },
+    "topk-rows": {
+      "basis": "exit-policy",
+      "reason": "compute_topk_rows.cpp opens pack_untilize_dest_init at 270 and packs at 313 without closing before 319. This is an unmatched pair under the proposed exit rule. No subsequent operation is required for this rule. Whether the API requires cleanup at kernel exit is a separate LLK policy question.",
+      "verdict": "TP"
+    },
+    "topk-seg": {
+      "basis": "exit-policy",
+      "reason": "compute_topk_rows_seg.cpp opens pack_untilize_dest_init at 295 and uses it at 348/351 without closing before 357. This is an unmatched pair under the proposed exit rule. No subsequent operation is required for this rule. Whether the API requires cleanup at kernel exit is a separate LLK policy question.",
+      "verdict": "TP"
+    },
+    "topk-send": {
+      "basis": "correlation",
+      "reason": "All three captured top-k launches have split_whole_rows=0, excluding two-level mode (620-621). The identical row_sends condition selects the survivor at 912-916 and rearms untilize at 927-929. Mixing these branches falsely leaves pack active on the next row.",
+      "verdict": "FP"
+    }
+  }
+}
