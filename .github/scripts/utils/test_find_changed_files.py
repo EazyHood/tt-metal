@@ -93,3 +93,14 @@ def test_editing_only_setup_py_routes_to_ttnn(repo):
     (repo / "setup.py").write_text("edited\n")
     flags = _flags(repo)
     assert {name for name, on in flags.items() if on} == {"tt-nn-changed", "any-code-changed"}
+
+
+@pytest.mark.parametrize("name", ["rules.json", "analyze.py", "order_cases.cpp"])
+def test_kernel_order_changes_start_host_only_llk_checks(repo, name):
+    path = repo / "tt_metal/tt-llk/infra/kernel_order" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("fixture\n")
+    _git(repo, "add", str(path.relative_to(repo)))
+    flags = _flags(repo)
+    assert flags["llk-hardware-free-changed"]
+    assert not _starts_llk_smoke(flags)
